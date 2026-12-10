@@ -1,38 +1,57 @@
-# Installation and removal
+# Install on a GL.iNet or OpenWrt router
 
-Use a spare router for the first installation. Keep independent administrator access. The package does not configure tunnels, route advertisement, DNS, a Prometheus server or Cloudflare.
+Use a spare router for the first installation and keep independent administrator access. The first public release is in preparation. The commands below apply once signed packages are available on [GitHub Releases](https://github.com/solarssk/glinet-mcp-metrics/releases).
 
-## Verify the download
+## 1. Check your router
 
-Download all assets from one versioned GitHub Release. Get `keys/release.pub` from an independently trusted checkout of this repository, and install `usign` on the verifying machine or use the official OpenWrt rootfs as in the build tools.
+SSH to the router and run:
 
 ```sh
-usign -V -p release.pub -m SHA256SUMS -x SHA256SUMS.sig
+opkg print-architecture
+```
+
+Match an architecture listed by opkg to the [firmware compatibility matrix](compatibility.md). The published targets are `aarch64_cortex-a53`, `aarch64_cortex-a53_neon-vfpv4` and `x86_64`. The backend requires fw3/iptables. Install dependencies from the firmware's own feeds. If opkg cannot resolve a dependency, stop and check firmware compatibility.
+
+## 2. Verify the packages on your computer
+
+Download the IPKs, `SHA256SUMS` and `SHA256SUMS.sig` from the same release into an empty directory. Put `release.pub` from an independently trusted checkout of this repository in that directory. Run both commands there with `usign` and GNU `sha256sum` available:
+
+```sh
+usign -V -p release.pub -m SHA256SUMS -x SHA256SUMS.sig &&
 sha256sum -c SHA256SUMS
 ```
 
-A public key downloaded from the same untrusted source as a tampered release is not an independent trust root. The key fingerprint can be computed with `usign -F -p release.pub`. The initial trust decision is yours; subsequent router updates use the public key installed with the backend.
+Continue only if both checks pass. Use `usign -F -p release.pub` to print the public key fingerprint.
 
-## Choose packages
+## 3. Copy and install the IPKs
 
-Get the target from `opkg print-architecture`, not only `uname -m`. ARM64 has several incompatible OpenWrt package ABI labels; only published labels are accepted.
+Copy the core IPK and your selected optional IPKs to a dedicated directory on the router, such as `/tmp/glinfra-install`. Use one version across all packages.
 
-For ARM64 with the native GL.iNet page:
+| Package filename starts with | When to copy it |
+|---|---|
+| `glinet-infrastructure_` | Always. This provides the backend and metrics. |
+| `gl-sdk4-ui-glinfra_` | For **Applications → Infrastructure** on compatible GL.iNet firmware. |
+| `luci-app-glinfra_` | For **Services → Infrastructure** on LuCI with `luci-compat`. Both UI packages can coexist. |
+| `glinet-infrastructure-mcp_` | For SSH MCP. Copy only the IPK whose architecture matches step 1. |
+
+Commit or revert pending firewall UCI edits first. On the router, run:
 
 ```sh
-opkg update
-opkg install ./glinet-infrastructure_0.1.2-1_all.ipk \
-  ./glinet-infrastructure-mcp_0.1.2-1_aarch64_cortex-a53.ipk \
-  ./gl-sdk4-ui-glinfra_0.1.2-1_all.ipk
+cd /tmp/glinfra-install &&
+opkg update &&
+opkg install ./*.ipk
 ```
 
-Use the MCP IPK with the exact label returned by opkg, including `aarch64_cortex-a53_neon-vfpv4` where applicable. To install LuCI instead of the native page, replace the UI package with `luci-app-glinfra_0.1.2-1_all.ipk`. Both UI packages may coexist. For metrics-only use, the MCP binary package may be omitted on initial installation; the verified updater currently manages backend + matching MCP as a release set.
+The native UI checks for the vendor OUI directories and `gl-session`. If that package refuses to install, use the LuCI IPK on supported firmware. Refresh the admin page to load the menu entry.
 
-The native package's preinstall gate rejects missing OUI paths or missing `gl-session`. Its CGI still requires a current root session for every request. Use the LuCI fallback if that firmware contract is unavailable. Restarting/reloading vendor nginx is not part of package installation; refresh the browser first.
+## 4. Configure and verify
 
-Commit or revert pending firewall UCI edits before installation; the installer refuses to combine them with its include. Package dependencies come from your firmware's configured feeds. Missing vendor dependencies are a compatibility failure; do not force-install an ABI mismatch or replace vendor core packages from an unrelated feed.
+- **Management LAN:** Select the device that serves your management network. Leave **Logical IPv4** empty unless an upstream device already routes that management address. Turn on **Enable services** when ready.
+- **Prometheus:** Enable it, choose the metrics port (default `9100`), and optionally enable **Collect modem signals** when a supported modem is available.
+- **SSH MCP:** If you installed the optional binary and need SSH MCP, use **Set up credentials**, review the root-access warning, acknowledge it, and enable SSH MCP. The client token is stored on the router at `/etc/glinfra/token`. See [security and access](security.md) before connecting a client.
+- **Apply:** Click **Apply settings**. Check status with `glinfra status` on the router. For metrics, open `http://ROUTER_LAN_IP:9100/metrics` from the management LAN, replacing the address and port with your settings.
 
-Open the web UI and select your actual management LAN device. The optional logical management IPv4 is useful only when an upstream router/gateway already routes traffic to that address. This package's DNAT does not create that route or assign that address.
+For later changes, see [configuration](configuration.md) and [signed updates and rollback](updates.md). The verified updater currently selects the matching MCP binary as part of the release set, even if you omitted it at first installation.
 
 ## Existing installations
 
