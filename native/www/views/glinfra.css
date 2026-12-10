@@ -69,7 +69,7 @@
 .glinfra .gi-port input { width: 7em; max-width: 45%; }
 .glinfra .gi-credentials {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   flex-wrap: wrap;
   gap: 12px 20px;
   margin-top: 12px;

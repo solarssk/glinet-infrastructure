@@ -31,7 +31,7 @@ case "${1:-}" in
   case "$tag" in *[!v0-9.]*) usage ;; esac
   [ -n "$target" ] && [ ! -e "$target" ] || usage
   mkdir -m 700 "$target"
-  url="https://github.com/solarssk/glinet-infrastructure/releases/download/$tag"
+  url="https://github.com/solarssk/openwrt-glinet-prometheus-ssh-mcp/releases/download/$tag"
   curl --fail --location --proto '=https' --proto-redir '=https' --tlsv1.2 -o "$target/SHA256SUMS" "$url/SHA256SUMS"
   curl --fail --location --proto '=https' --proto-redir '=https' --tlsv1.2 -o "$target/SHA256SUMS.sig" "$url/SHA256SUMS.sig"
   usign -V -p "$BASE/release.pub" -m "$target/SHA256SUMS" -x "$target/SHA256SUMS.sig"

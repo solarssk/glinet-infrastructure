@@ -9,7 +9,7 @@
 blank_issues_enabled: false
 contact_links:
   - name: Security vulnerability
-    url: https://github.com/solarssk/glinet-infrastructure/security/advisories/new
+    url: https://github.com/solarssk/openwrt-glinet-prometheus-ssh-mcp/security/advisories/new
     about: >
       Please report security vulnerabilities privately. Do not open a
       public issue. See SECURITY.md for details.
