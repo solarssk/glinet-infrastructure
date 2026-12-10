@@ -32,7 +32,7 @@ code=$(curl -s -D /tmp/mcp-headers -o /tmp/auth-response -w '%{http_code}' -H 'X
 [ "$code" = 200 ]
 grep serverInfo /tmp/auth-response
 sid=$(awk 'tolower($1)=="mcp-session-id:" {gsub("\r","",$2);print $2}' /tmp/mcp-headers)
-dropbearkey -t ed25519 -f /tmp/lab-hostkey >/dev/null
+dropbearkey -t rsa -s 2048 -f /tmp/lab-hostkey >/dev/null
 /usr/sbin/dropbear -F -E -s -r /tmp/lab-hostkey -p 127.0.0.1:22 >/tmp/dropbear.log 2>&1 &
 ssh_pid=$!
 sleep 1

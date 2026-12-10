@@ -29,3 +29,5 @@ The fallback uses the Lua CBI API and `luci-compat`; installation is tested agai
 ## Hardware acceptance still required
 
 On a spare device: install, admin login/logout, configure both UIs, enable services, verify authenticated MCP execution and unauthenticated 401, scrape metrics, exercise modem absent/present, test WAN/guest rejection in IPv4 and IPv6, change the passthrough address, reload firewall, reboot, upgrade, roll back and uninstall. Keep independent access before network tests. A user must explicitly authorize production acceptance separately.
+
+The OpenWrt SSH execution fixture uses an RSA server host key with a generated Ed25519 client key. An Ed25519 server host key caused the legacy Dropbear 2020.81 process to crash during handshake in the ARM64 Docker laboratory, so that server-key combination is not certified. No router host keys are changed by this package.
