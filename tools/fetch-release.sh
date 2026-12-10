@@ -8,5 +8,5 @@ if ! printf '%s\n' "$tag" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+$'; then
 fi
 [ -n "${2:-}" ] || exit 1
 mkdir -p "$2"
-gh release download "$tag" --repo solarssk/openwrt-glinet-prometheus-ssh-mcp --dir "$2" --pattern '*.ipk' --pattern SHA256SUMS --pattern SHA256SUMS.sig
+gh release download "$tag" --repo solarssk/glinet-mcp-metrics --dir "$2" --pattern '*.ipk' --pattern SHA256SUMS --pattern SHA256SUMS.sig
 # On router: glinfra-update install <downloaded-directory> <architecture> core|native|luci

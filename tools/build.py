@@ -21,7 +21,7 @@ def archive(files):
 def tree(path):
  return {str(p.relative_to(path)):(p.read_bytes(),p.stat().st_mode&0o777) for p in path.rglob('*') if p.is_file()}
 def package(name,arch,data,depends,scripts=None,conffiles=()):
- control={'control':(f'Package: {name}\nVersion: {VERSION}\nArchitecture: {arch}\nMaintainer: solarssk\nSection: admin\nPriority: optional\nDepends: {depends}\nDescription: Configurable GL.iNet infrastructure services\nSource: https://github.com/solarssk/openwrt-glinet-prometheus-ssh-mcp\n'.encode(),0o644)}
+ control={'control':(f'Package: {name}\nVersion: {VERSION}\nArchitecture: {arch}\nMaintainer: solarssk\nSection: admin\nPriority: optional\nDepends: {depends}\nDescription: Configurable GL.iNet infrastructure services\nSource: https://github.com/solarssk/glinet-mcp-metrics\n'.encode(),0o644)}
  if conffiles: control['conffiles']=('\n'.join(conffiles).encode()+b'\n',0o644)
  for k,v in (scripts or {}).items():control[k]=(v.encode(),0o755)
  outer={'debian-binary':(b'2.0\n',0o644),'control.tar.gz':(archive(control),0o644),'data.tar.gz':(archive(data),0o644)}
