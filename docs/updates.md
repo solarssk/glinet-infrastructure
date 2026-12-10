@@ -7,13 +7,15 @@ There is no background auto-updater. Each release has a fixed version tag, IPKs 
 On the router:
 
 ```sh
-glinfra-update download v0.1.0 /tmp/glinfra-v0.1.0
-glinfra-update install /tmp/glinfra-v0.1.0 aarch64_cortex-a53 native
+glinfra-update download v0.1.1 /tmp/glinfra-v0.1.1
+glinfra-update install /tmp/glinfra-v0.1.1 aarch64_cortex-a53 native
 ```
 
 Replace the version/architecture and select `native`, `luci` or `core` for your installed UI. `core` manages no UI. The updater does not remove an already installed UI; to keep an installed UI in step, select it. When both UIs are installed, verify and install the second UI IPK from the same signed manifest explicitly, or remove the unused UI before upgrading. Multi-UI release-set updates are not yet automatic.
 
-Alternatively, `tools/fetch-release.sh v0.1.0 DIRECTORY` downloads on a workstation using GitHub CLI. Transfer the directory to the router and run the same verified installer. No GitHub token is needed on the router.
+Alternatively, `tools/fetch-release.sh v0.1.1 DIRECTORY` downloads on a workstation using GitHub CLI. Transfer the directory to the router and run the same verified installer. No GitHub token is needed on the router.
+
+Starting with v0.1.1, the installer copies downloads into a private staging directory, re-verifies that snapshot, and passes only those private paths to opkg. Changes to the original download directory cannot substitute installed bytes.
 
 Verification occurs before opkg: valid signature, strict filenames, one release version, correct architecture, required package set, and matching SHA-256 for each selected payload. `opkg` verifies dependency availability/ABI as an additional check. Neither `--force-depends` nor `--force-overwrite` is used.
 

@@ -60,16 +60,23 @@ case "${1:-}" in
   opkg compare-versions "$target_version" '>=' "$(cat /usr/share/glinfra/version)" || { echo 'Use rollback for an explicit downgrade' >&2; exit 1; }
   [ ! -x /sbin/fw4 ] || { echo 'fw4 unsupported' >&2; exit 1; }
   mkdir -p "$BASE/rollback"
-  # Snapshot the previous *verified* release set. Initial direct opkg install has no cache.
+  stage=$(mktemp -d "$BASE/rollback/staging.XXXXXX")
+  trap 'rm -rf "$stage"' EXIT HUP INT TERM
+  cp -p /etc/config/glinfra "$stage/config.before"
+  cp "$dir/SHA256SUMS" "$dir/SHA256SUMS.sig" "$stage/"
+  for file in $list; do cp "$dir/$file" "$stage/";done
+  # Verify the private snapshot again. Never let opkg reopen mutable download files.
+  usign -V -p "$BASE/release.pub" -m "$stage/SHA256SUMS" -x "$stage/SHA256SUMS.sig"
+  staged_list=$(/usr/libexec/glinfra/verify-manifest "$stage" "$arch" "$ui")
+  [ "$staged_list" = "$list" ] || { echo 'Download changed while staging' >&2; exit 1; }
+  printf '%s\n' "$arch" > "$stage/architecture"
+  printf '%s\n' "$ui" > "$stage/ui"
+  # Promote only a fully verified snapshot, preserving the previous cache on failure.
   rm -rf "$BASE/rollback/previous"
   if [ -d "$BASE/rollback/current" ]; then mv "$BASE/rollback/current" "$BASE/rollback/previous"; fi
-  mkdir -p "$BASE/rollback/current"
-  cp -p /etc/config/glinfra "$BASE/rollback/current/config.before"
-  cp "$dir/SHA256SUMS" "$dir/SHA256SUMS.sig" "$BASE/rollback/current/"
+  mv "$stage" "$BASE/rollback/current"
   set --
-  for file in $list; do cp "$dir/$file" "$BASE/rollback/current/";set -- "$@" "$dir/$file";done
-  printf '%s\n' "$arch" > "$BASE/rollback/current/architecture"
-  printf '%s\n' "$ui" > "$BASE/rollback/current/ui"
+  for file in $list; do set -- "$@" "$BASE/rollback/current/$file";done
   if ! opkg install "$@" || [ "$(cat /usr/share/glinfra/version)" != "$target_version" ] || ! /etc/init.d/glinfra restart || ! /usr/libexec/glinfra/health; then
    echo 'Update failed. Attempting previous verified package set.' >&2
    rollback_release || { echo 'Automatic rollback unavailable or failed; use documented recovery.' >&2; exit 1; }

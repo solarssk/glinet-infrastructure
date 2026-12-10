@@ -21,12 +21,12 @@ For ARM64 with the native GL.iNet page:
 
 ```sh
 opkg update
-opkg install ./glinet-infrastructure_0.1.0-1_all.ipk \
-  ./glinet-infrastructure-mcp_0.1.0-1_aarch64_cortex-a53.ipk \
-  ./gl-sdk4-ui-glinfra_0.1.0-1_all.ipk
+opkg install ./glinet-infrastructure_0.1.1-1_all.ipk \
+  ./glinet-infrastructure-mcp_0.1.1-1_aarch64_cortex-a53.ipk \
+  ./gl-sdk4-ui-glinfra_0.1.1-1_all.ipk
 ```
 
-Use the `x86_64` MCP package for that target. To install LuCI instead of the native page, replace the UI package with `luci-app-glinfra_0.1.0-1_all.ipk`. Both UI packages may coexist. For metrics-only use, the MCP binary package may be omitted on initial installation; the verified updater currently manages backend + matching MCP as a release set.
+Use the `x86_64` MCP package for that target. To install LuCI instead of the native page, replace the UI package with `luci-app-glinfra_0.1.1-1_all.ipk`. Both UI packages may coexist. For metrics-only use, the MCP binary package may be omitted on initial installation; the verified updater currently manages backend + matching MCP as a release set.
 
 The native package's preinstall gate rejects missing OUI paths or missing `gl-session`. Its CGI still requires a current root session for every request. Use the LuCI fallback if that firmware contract is unavailable. Restarting/reloading vendor nginx is not part of package installation; refresh the browser first.
 
