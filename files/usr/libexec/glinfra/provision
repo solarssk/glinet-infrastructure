@@ -9,9 +9,26 @@ flock -x 8
 tmp=$(mktemp -d "$D/.provision.XXXXXX")
 trap 'rm -rf "$tmp"' EXIT HUP INT TERM
 if [ ! -s "$D/token" ]; then openssl rand -hex 32 > "$tmp/token";mv "$tmp/token" "$D/token";fi
-if [ ! -s "$D/id_ed25519" ]; then ssh-keygen -q -t ed25519 -N '' -f "$tmp/key";mv "$tmp/key" "$D/id_ed25519";fi
+if [ ! -s "$D/id_ed25519" ]; then
+ openssl genpkey -algorithm ED25519 -out "$tmp/key"
+ openssl pkey -in "$tmp/key" -pubout -outform DER -out "$tmp/public.der"
+ [ "$(wc -c < "$tmp/public.der" | tr -d ' ')" = 44 ]
+ # Ed25519 SPKI ends with the raw 32-byte key. SSH frames the algorithm and key as strings.
+ {
+  printf '\000\000\000\013ssh-ed25519\000\000\000\040'
+  tail -c 32 "$tmp/public.der"
+ } > "$tmp/public.blob"
+ encoded=$(openssl base64 -A -in "$tmp/public.blob")
+ [ "${#encoded}" = 68 ]
+ printf 'ssh-ed25519 %s\n' "$encoded" > "$tmp/public.key"
+ mv "$tmp/public.key" "$D/public.key"
+ mv "$tmp/key" "$D/id_ed25519"
+elif [ ! -s "$D/public.key" ]; then
+ # Recover a missing public key from an earlier OpenSSH-format installation.
+ ssh-keygen -y -f "$D/id_ed25519" > "$tmp/public.key"
+ mv "$tmp/public.key" "$D/public.key"
+fi
 chmod 600 "$D/token" "$D/id_ed25519"
-ssh-keygen -y -f "$D/id_ed25519" > "$D/public.key"
 mkdir -p /etc/dropbear
 [ -e /etc/dropbear/authorized_keys ] || touch /etc/dropbear/authorized_keys
 # Unique exact key material; never rewrite or delete other authorized keys.

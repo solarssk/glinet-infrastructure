@@ -2,9 +2,10 @@
 # Deterministic opkg IPKs. Native binaries are supplied by the pinned Go build.
 import argparse,gzip,hashlib,io,json,os,pathlib,shutil,tarfile
 ROOT=pathlib.Path(__file__).resolve().parents[1]
+BUILD_ROOT=ROOT/'build'
 VERSION=(ROOT/'VERSION').read_text().strip()+'-1'
 ARCHES={'aarch64_cortex-a53':'arm64','aarch64_cortex-a53_neon-vfpv4':'arm64','x86_64':'amd64'}
-DEPS='libc, procd, uci, ubus, lua, libuci-lua, libubus-lua, luci-lib-jsonc, iptables, ip6tables, iptables-mod-nat-extra, iptables-mod-extra, flock, ip-full, coreutils-stat, prometheus-node-exporter-lua, openssl-util, openssh-keygen, usign, curl, ca-bundle'
+DEPS='libc, procd, uci, ubus, lua, libuci-lua, libubus-lua, luci-lib-jsonc, iptables, ip6tables, iptables-mod-nat-extra, iptables-mod-extra, flock, ip-full, coreutils-stat, prometheus-node-exporter-lua, openssl-util, usign, curl, ca-bundle'
 def archive(files):
  b=io.BytesIO()
  with tarfile.open(fileobj=b,mode='w',format=tarfile.USTAR_FORMAT) as tar:
@@ -65,7 +66,10 @@ set -eu
 ubus -v list gl-session 2>/dev/null | grep -q session || exit 1
 '''
 def main():
- p=argparse.ArgumentParser();p.add_argument('--arch',choices=ARCHES,required=True);p.add_argument('--fleet',type=pathlib.Path,required=True);a=p.parse_args()
+ p=argparse.ArgumentParser();p.add_argument('--arch',choices=ARCHES,required=True);a=p.parse_args()
+ fleet=(BUILD_ROOT/f'mcp-ssh-fleet-{ARCHES[a.arch]}').resolve(strict=True)
+ if fleet.parent != BUILD_ROOT.resolve():
+  p.error('Fleet binary must be built in the repository build directory')
  backend=tree(ROOT/'files');backend['usr/share/glinfra/version']=(VERSION.encode()+b'\n',0o644)
  backend['etc/glinfra/release.pub']=((ROOT/'keys/release.pub').read_bytes(),0o644)
  package('glinet-infrastructure','all',backend,DEPS,{'preinst':BACKEND_PRE,'postinst':POST,'prerm':PRE},['/etc/config/glinfra','/etc/glinfra/release.pub'])
@@ -73,7 +77,7 @@ def main():
  for f in sorted((ROOT/'build/mcp-ssh-fleet/vendor').rglob('*')):
   if f.is_file() and (f.name.upper().startswith(('LICENSE','LICENCE','COPYING','NOTICE'))):
    notices+='\n--- '+str(f.relative_to(ROOT/'build/mcp-ssh-fleet'))+' ---\n'+f.read_text(errors='replace')+'\n'
- package('glinet-infrastructure-mcp',a.arch,{'usr/bin/mcp-ssh-fleet':(a.fleet.read_bytes(),0o755),'usr/share/glinfra/mcp-LICENSES.txt':(notices.encode(),0o644)},'libc, glinet-infrastructure')
+ package('glinet-infrastructure-mcp',a.arch,{'usr/bin/mcp-ssh-fleet':(fleet.read_bytes(),0o755),'usr/share/glinfra/mcp-LICENSES.txt':(notices.encode(),0o644)},'libc, glinet-infrastructure')
  native=tree(ROOT/'native');native['www/views/gl-sdk4-ui-glinfra.common.js.gz']=(gzip.compress(b'(function () { const module = {exports: {}};\n'+(ROOT/'ui/native.js').read_bytes()+b'\nreturn module.exports; }())\n',mtime=0),0o644)
  package('gl-sdk4-ui-glinfra','all',native,'glinet-infrastructure, gl-sdk4-ui-core, gl-oui-rpc',{'preinst':NATIVE_PRE})
  package('luci-app-glinfra','all',tree(ROOT/'luci'),'glinet-infrastructure, luci-compat')

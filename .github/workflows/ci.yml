@@ -36,9 +36,9 @@ jobs:
           cache: false
       - run: sudo apt-get update && sudo apt-get install -y lua5.1 shellcheck
       - run: tools/build-fleet.sh '${{ matrix.goarch }}'
-      - run: python3 tools/build.py --arch '${{ matrix.arch }}' --fleet 'build/mcp-ssh-fleet-${{ matrix.goarch }}'
+      - run: python3 tools/build.py --arch '${{ matrix.arch }}'
       - run: tools/test.sh
-      - run: python3 tests/build-lifecycle.py '${{ matrix.arch }}' 'build/mcp-ssh-fleet-${{ matrix.goarch }}'
+      - run: python3 tests/build-lifecycle.py '${{ matrix.arch }}'
       - name: Load host netfilter modules for the isolated integration network
         run: |
           for module in iptable_filter iptable_nat ip6table_filter xt_multiport xt_comment xt_nat; do
