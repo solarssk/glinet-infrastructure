@@ -1,21 +1,35 @@
 # Signed updates and recovery
 
-## Routine updates
+## Before updating
 
-There is no background auto-updater. Each release has a fixed version tag, IPKs for the supported targets, `SHA256SUMS` and a detached `SHA256SUMS.sig` signed with usign/Ed25519. The public verification key ships in `/etc/glinfra/release.pub`. Transport uses HTTPS, but payload trust comes from the signature.
+Updates are manual. Start with a published version on [GitHub Releases](https://github.com/solarssk/glinet-mcp-metrics/releases). Each release provides IPKs, `SHA256SUMS` and a detached usign/Ed25519 signature. The installed updater trusts the public key in `/etc/glinfra/release.pub`.
 
-On the router:
+On the router, check what is installed and how much space is available:
 
 ```sh
-glinfra-update download v0.1.2 /tmp/glinfra-v0.1.2
-glinfra-update install /tmp/glinfra-v0.1.2 aarch64_cortex-a53 native
+opkg print-architecture
+opkg list-installed | grep -E '^(glinet-infrastructure|gl-sdk4-ui-glinfra|luci-app-glinfra)'
+df -h /overlay /tmp
 ```
 
-Replace the version/architecture and select `native`, `luci` or `core` for your installed UI. `core` manages no UI. The updater does not remove an already installed UI; to keep an installed UI in step, select it. When both UIs are installed, verify and install the second UI IPK from the same signed manifest explicitly, or remove the unused UI before upgrading. Multi-UI release-set updates are not yet automatic.
+Keep a protected copy of `/etc/config/glinfra` and the signed assets for the version currently running. If you have those assets and have never used the updater, install that same version through the updater before moving to a newer version. This seeds the verified package cache so the next update has a previous package set to restore.
 
-Alternatively, `tools/fetch-release.sh v0.1.1 DIRECTORY` downloads on a workstation using GitHub CLI. Transfer the directory to the router and run the same verified installer. No GitHub token is needed on the router.
+## Install a published update
 
-Starting with v0.1.1, the installer copies downloads into a private staging directory, re-verifies that snapshot, and passes only those private paths to opkg. Changes to the original download directory cannot substitute installed bytes.
+For example, when a release tagged `v0.1.1` is published, these commands update a GL-X2000 using the native panel:
+
+```sh
+tag=v0.1.1
+download_dir="/tmp/glinfra-${tag}"
+glinfra-update download "$tag" "$download_dir" &&
+glinfra-update install "$download_dir" aarch64_cortex-a53_neon-vfpv4 native
+```
+
+Use the published tag, an unused download directory and the architecture shown by opkg on your router. Choose `native` for the GL.iNet panel, `luci` for LuCI, or `core` for a router without either UI. The updater includes the matching MCP binary in each release set. Installing it does not enable SSH MCP. When both UIs are installed, verify and install the second UI IPK separately from the same signed manifest or remove the unused UI before upgrading.
+
+If the router cannot reach GitHub, run `tools/fetch-release.sh v0.1.1 DIRECTORY` on a workstation with GitHub CLI. Copy the download directory to the router and run the same `glinfra-update install` command.
+
+After installation, run `glinfra status`, confirm the new version and check the services you use. Refresh your admin panel and scrape the metrics endpoint from the management LAN if metrics are enabled.
 
 Verification occurs before opkg: valid signature, strict filenames, one release version, correct architecture, required package set, and matching SHA-256 for each selected payload. `opkg` verifies dependency availability/ABI as an additional check. Neither `--force-depends` nor `--force-overwrite` is used.
 
@@ -38,9 +52,9 @@ Cache contains two release sets and can use tens of megabytes. Check free overla
 
 ## Maintainer release process
 
-1. Update `VERSION`, changelog and release notes; run all tests on both supported targets.
+1. Update `VERSION`, changelog and release notes; run all tests for the three supported package targets.
 2. Push a version tag matching `VERSION`. The CI matrix builds Fleet from a pinned commit, produces deterministic IPKs and runs real opkg/procd tests.
-3. Only after both jobs pass, CI signs the combined manifest with the dedicated `RELEASE_SIGNING_KEY` secret and verifies that signature against `keys/release.pub`.
+3. After the build matrix and SDK4 contract checks pass, CI signs the combined manifest with the dedicated `RELEASE_SIGNING_KEY` secret and verifies that signature against `keys/release.pub`.
 4. CI publishes an experimental prerelease with packages, checksums and signature. Promoting it to stable requires actual hardware acceptance and an updated compatibility matrix.
 
 Keep the signing private key outside Git, releases, images and packages. Key replacement is a reviewed trust-root rotation, not an ordinary unsigned update.
