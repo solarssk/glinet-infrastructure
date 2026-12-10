@@ -1,6 +1,6 @@
 # Install on a GL.iNet or OpenWrt router
 
-Use a spare router for the first installation and keep independent administrator access. The first public release is in preparation. The commands below apply once signed packages are available on [GitHub Releases](https://github.com/solarssk/glinet-mcp-metrics/releases).
+Use a spare router for the first installation and keep independent administrator access. Download a versioned package set from [GitHub Releases](https://github.com/solarssk/glinet-mcp-metrics/releases).
 
 ## 1. Check your router
 
@@ -14,14 +14,14 @@ Match an architecture listed by opkg to the [firmware compatibility matrix](comp
 
 ## 2. Verify the packages on your computer
 
-Download the IPKs, `SHA256SUMS` and `SHA256SUMS.sig` from the same release into an empty directory. Put `release.pub` from an independently trusted checkout of this repository in that directory. Run both commands there with `usign` and GNU `sha256sum` available:
+Download all six IPKs, `SHA256SUMS` and `SHA256SUMS.sig` from the same release into an empty directory. You will copy only the packages for your router in the next step. Put `release.pub` from an independently trusted checkout of this repository in that directory. Run both commands there with `usign` and GNU `sha256sum` available:
 
 ```sh
 usign -V -p release.pub -m SHA256SUMS -x SHA256SUMS.sig &&
 sha256sum -c SHA256SUMS
 ```
 
-Continue only if both checks pass. Use `usign -F -p release.pub` to print the public key fingerprint.
+On macOS, use `shasum -a 256 -c SHA256SUMS` in place of `sha256sum -c SHA256SUMS`. Continue only if both checks pass. Use `usign -F -p release.pub` to print the public key fingerprint.
 
 ## 3. Copy and install the IPKs
 
