@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.2 — 2026-12-10
+
+Add the GL-X2000 package architecture, update the Go toolchain and SSH cryptography dependencies, and add repository quality checks. Physical router acceptance is pending.
+
 ## 0.1.1 — 2026-12-10
 
 Install updates from a private, reverified snapshot so changes to a download directory cannot replace payload bytes after verification. Preserve the existing rollback cache if staging verification fails.

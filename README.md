@@ -9,7 +9,7 @@ Run **Prometheus metrics and an optional SSH MCP server** on a GL.iNet router, w
 
 This project is for people who want to manage their own routers and collect cellular signal metrics. It also handles a GL.iNet passthrough edge case: the router's LAN address can change while its logical management address stays the same. The package refreshes its own forwarding rules and restarts listeners on the new address.
 
-**Status: experimental, v0.1.1.** Read the [compatibility matrix](docs/compatibility.md) before installation. Package installation and protocol tests run in disposable OpenWrt systems; this packaged version has not yet passed physical-router acceptance. It is not a GL.iNet product or an officially supported extension.
+**Status: experimental, v0.1.2.** Read the [compatibility matrix](docs/compatibility.md) before installation. Package installation and protocol tests run in disposable OpenWrt systems; this packaged version has not yet passed physical-router acceptance. It is not a GL.iNet product or an officially supported extension.
 
 ## What you get
 
@@ -26,7 +26,7 @@ MCP is powerful: a client with the token can execute commands as **root**. Enabl
 
 ## Install
 
-1. Check `opkg print-architecture` and the [firmware limitations](docs/compatibility.md). This release supports only `aarch64_cortex-a53` and `x86_64` package targets with fw3/iptables. fw4/nftables and other architectures are rejected.
+1. Check `opkg print-architecture` and the [firmware limitations](docs/compatibility.md). This release supports `aarch64_cortex-a53`, `aarch64_cortex-a53_neon-vfpv4` and `x86_64` package targets with fw3/iptables. fw4/nftables and other architectures are rejected.
 2. Download the packages, `SHA256SUMS` and `SHA256SUMS.sig` from [Releases](https://github.com/solarssk/glinet-infrastructure/releases). Verify the signature and checksums as shown in the [installation guide](docs/installation.md).
 3. Install the backend and the matching MCP package; choose the native UI, LuCI, or both. Refresh the router panel. The upstream exporter dependency may enable its own loopback-only service; this package leaves that service's configuration alone.
 4. Open **Applications → Infrastructure**, or **LuCI → Services → Infrastructure**. Select the management LAN device, then enable only the services you need. A logical management IPv4 is optional; leave it empty on ordinary routed LANs.
@@ -52,7 +52,7 @@ Updates are explicit, versioned GitHub Releases. The router verifies an Ed25519/
 
 ## Build and contribute
 
-Requirements: Go 1.26.1, Python 3, Lua 5.1, Node.js, ShellCheck and Docker. Go dependencies are taken from the pinned upstream vendor tree.
+Requirements: Go 1.26.12, Python 3, Lua 5.1, Node.js, ShellCheck and Docker. Go dependencies are taken from the pinned upstream vendor tree.
 
 ```sh
 tools/build-fleet.sh arm64
@@ -61,6 +61,6 @@ tools/test.sh
 tools/openwrt-test.sh aarch64_cortex-a53
 ```
 
-Use `amd64` / `x86_64` for the other target. IPKs are deterministic archives in `dist/`. CI builds and tests both targets on native runners. A version tag triggers signing and publication only after both jobs pass. [Test evidence and limitations](docs/testing.md) explain what these checks establish.
+Use `amd64` / `x86_64` for the other target. IPKs are deterministic archives in `dist/`. CI builds and tests all three package targets on native runners. A version tag triggers signing and publication only after all matrix jobs pass. [Test evidence and limitations](docs/testing.md) explain what these checks establish.
 
 [Architecture](docs/architecture.md) · [Source provenance](docs/provenance.md) · [Changelog](CHANGELOG.md) · [Security policy](SECURITY.md)

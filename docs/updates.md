@@ -7,8 +7,8 @@ There is no background auto-updater. Each release has a fixed version tag, IPKs 
 On the router:
 
 ```sh
-glinfra-update download v0.1.1 /tmp/glinfra-v0.1.1
-glinfra-update install /tmp/glinfra-v0.1.1 aarch64_cortex-a53 native
+glinfra-update download v0.1.2 /tmp/glinfra-v0.1.2
+glinfra-update install /tmp/glinfra-v0.1.2 aarch64_cortex-a53 native
 ```
 
 Replace the version/architecture and select `native`, `luci` or `core` for your installed UI. `core` manages no UI. The updater does not remove an already installed UI; to keep an installed UI in step, select it. When both UIs are installed, verify and install the second UI IPK from the same signed manifest explicitly, or remove the unused UI before upgrading. Multi-UI release-set updates are not yet automatic.
