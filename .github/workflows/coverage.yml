@@ -11,9 +11,6 @@ concurrency:
 jobs:
   native-coverage:
     runs-on: ubuntu-24.04
-    permissions:
-      contents: read
-      id-token: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -26,12 +23,3 @@ jobs:
           node --test --experimental-test-coverage --test-coverage-include='**/ui/native.js' --test-reporter=lcov tests/ui.cjs > native.lcov
           grep -Fx 'SF:ui/native.js' native.lcov
           grep -Fx 'end_of_record' native.lcov
-      - name: Upload coverage to Codecov
-        if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
-        uses: codecov/codecov-action@0fb7174895f61a3b6b78fc075e0cd60383518dac
-        with:
-          use_oidc: true
-          files: native.lcov
-          disable_search: true
-          flags: native-ui
-          fail_ci_if_error: true

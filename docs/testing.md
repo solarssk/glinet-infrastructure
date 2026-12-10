@@ -39,7 +39,7 @@ After testing, the three `0.1.0-1` packages were left installed with the origina
 
 The final 0.1.0 build has no hardware result for signed release-to-release upgrade and cached package rollback, LuCI, full logout/session expiry, modem collection, authenticated MCP commands, WAN/guest reachability, a passthrough address change, cold boot, or uninstall. Some of these are covered by the container matrix or were observed with an earlier experimental build. See [compatibility](compatibility.md) for that evidence.
 
-Codecov measures JavaScript statements and branches in the native UI. Lua, shell, Python and router integration results are separate checks. The UI percentage does not represent their coverage.
+GitHub Actions measures JavaScript statements and branches in the native UI and sends the LCOV report to SonarQube. Lua, shell, Python and router integration results are separate checks. The UI percentage does not represent their coverage.
 
 The native view uses a stylesheet scoped to its own root element. It reads the
 SDK4 theme variables for cards, inputs, text, borders, and action colors. To
