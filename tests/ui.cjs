@@ -28,9 +28,12 @@ async function run() {
   const view = component.render.call(context, render);
   assert.equal(view.props.class, 'glinfra');
   assert.equal(view.children[0].props.attrs.href, '/views/glinfra.css');
-  assert.equal(view.children.filter(child => child.tag === 'section').length, 3);
+  const surface = view.children.find(child => child.props?.class === 'gi-surface');
+  const content = surface.children[0];
+  assert.equal(content.props.class, 'gi-main');
+  assert.equal(content.children.filter(child => child.tag === 'section').length, 3);
 
-  const management = view.children.find(child => child.tag === 'section');
+  const management = content.children.find(child => child.tag === 'section');
   const masterSwitch = management.children[0].children[1].children[1];
   masterSwitch.props.on.change({target: {checked: true}});
   assert.equal(context.config.enabled, '1');

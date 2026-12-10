@@ -78,7 +78,12 @@ def main():
   if f.is_file() and (f.name.upper().startswith(('LICENSE','LICENCE','COPYING','NOTICE'))):
    notices+='\n--- '+str(f.relative_to(ROOT/'build/mcp-ssh-fleet'))+' ---\n'+f.read_text(errors='replace')+'\n'
  package('glinet-infrastructure-mcp',a.arch,{'usr/bin/mcp-ssh-fleet':(fleet.read_bytes(),0o755),'usr/share/glinfra/mcp-LICENSES.txt':(notices.encode(),0o644)},'libc, glinet-infrastructure')
- native=tree(ROOT/'native');native['www/views/gl-sdk4-ui-glinfra.common.js.gz']=(gzip.compress(b'(function () { const module = {exports: {}};\n'+(ROOT/'ui/native.js').read_bytes()+b'\nreturn module.exports; }())\n',mtime=0),0o644)
+ native=tree(ROOT/'native')
+ css,mode=native.pop('www/views/glinfra.css')
+ css_name=f"glinfra.{hashlib.sha256(css).hexdigest()[:12]}.css"
+ native[f'www/views/{css_name}']=(css,mode)
+ view=(ROOT/'ui/native.js').read_bytes().replace(b'/views/glinfra.css',f'/views/{css_name}'.encode())
+ native['www/views/gl-sdk4-ui-glinfra.common.js.gz']=(gzip.compress(b'(function () { const module = {exports: {}};\n'+view+b'\nreturn module.exports; }())\n',mtime=0),0o644)
  package('gl-sdk4-ui-glinfra','all',native,'glinet-infrastructure, gl-sdk4-ui-core, gl-oui-rpc',{'preinst':NATIVE_PRE})
  package('luci-app-glinfra','all',tree(ROOT/'luci'),'glinet-infrastructure, luci-compat')
  files=sorted((ROOT/'dist').glob('*.ipk'))

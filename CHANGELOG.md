@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.6 — 2026-12-10
+
+Use the full SDK4 content area for the outer card and bound the inner form to 635 px. Package the stylesheet under a content-specific URL so views never reuse a stale stylesheet.
+
 ## 0.1.5 — 2026-12-10
 
 Use the SDK4 title and buttons, and size settings rows to match the firmware’s compact configuration views.
