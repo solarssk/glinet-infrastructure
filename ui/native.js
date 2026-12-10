@@ -65,10 +65,10 @@ module.exports = (function () {
       };
       const card = (title, description, control, content = []) => h('section', {class: 'gi-card'}, [
         h('div', {class: 'gi-card-head'}, [
-          h('div', [h('h3', title), h('p', {class: 'gi-muted'}, description)]),
+          h('h3', title),
           control
         ]),
-        ...content
+        h('div', {class: 'gi-card-body'}, [h('p', {class: 'gi-muted'}, description), ...content])
       ]);
       const button = (action, label, primary = false) => h('gl-button', {
         class: 'gi-button',
@@ -82,12 +82,11 @@ module.exports = (function () {
       if (this.error) children.push(h('p', {class: 'gi-note gi-error', attrs: {role: 'alert'}}, this.error));
       if (this.config && this.status) {
         const enabled = this.status.config.enabled === '1';
-        children.push(h('div', {class: 'gi-surface'}, [h('div', {class: 'gi-main'}, [
+        children.push(
           h('div', {class: 'gi-status'}, [
             h('span', {class: ['gi-chip', {'gi-chip-active': enabled}]}, enabled ? 'Services enabled' : 'Services disabled'),
             h('span', {class: 'gi-chip'}, this.status.modem_available ? 'Modem available' : 'No modem detected'),
-            h('span', {class: 'gi-chip'}, this.status.passthrough ? 'Passthrough detected' : 'Passthrough off'),
-            h('span', {class: 'gi-chip'}, 'v' + this.status.version)
+            h('span', {class: 'gi-chip'}, this.status.passthrough ? 'Passthrough detected' : 'Passthrough off')
           ]),
           card('Management LAN', 'Select the interface and management address.', field('enabled', 'Enable services', 'checkbox'), [
             h('div', {class: 'gi-grid'}, [
@@ -123,7 +122,7 @@ module.exports = (function () {
               button('apply', this.busy ? 'Working…' : 'Apply settings', true)
             ])
           ])
-        ])]));
+        );
       } else if (!this.error) {
         children.push(h('p', {class: 'gi-muted', attrs: {role: 'status'}}, 'Loading settings…'));
       }
