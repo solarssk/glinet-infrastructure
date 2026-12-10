@@ -1,1 +1,1 @@
-Experimental fw3/iptables release. New MCP credentials use OpenSSL Ed25519 PKCS#8 keys. This removes the openssh-keygen package dependency, which is absent from the GL-X2000 QSDK vendor feeds. Firmware acceptance is tracked in the compatibility guide. Verify the signed release manifest before installing.
+Experimental fw3/iptables release. The native Infrastructure page now uses the GL.iNet SDK4 theme variables for cards, inputs, toggles, action buttons and status. The backend and package architecture support are unchanged. Verify the signed manifest before installing.

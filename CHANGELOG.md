@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.4 — 2026-12-10
+
+Restyle the native Infrastructure page with SDK4 theme colors, service cards and clearer configuration actions.
+
 ## 0.1.3 — 2026-12-10
 
 Generate Ed25519 credentials through OpenSSL so MCP does not require the OpenSSH keygen package on GL-X2000 firmware.

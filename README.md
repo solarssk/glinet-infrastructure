@@ -10,7 +10,7 @@ Run **Prometheus metrics and an optional SSH MCP server** on a GL.iNet router, w
 
 This project is for people who want to manage their own routers and collect cellular signal metrics. It also handles a GL.iNet passthrough edge case: the router's LAN address can change while its logical management address stays the same. The package refreshes its own forwarding rules and restarts listeners on the new address.
 
-**Status: experimental, v0.1.3.** Read the [compatibility matrix](docs/compatibility.md) before installation. Package installation and protocol tests run in disposable OpenWrt systems; installation, exporter and MCP were also tested on a physical GL-X2000 running 4.7.19. It is not a GL.iNet product or an officially supported extension.
+**Status: experimental, v0.1.4.** Read the [compatibility matrix](docs/compatibility.md) before installation. Package installation and protocol tests run in disposable OpenWrt systems; installation, exporter and MCP were also tested on a physical GL-X2000 running 4.7.19. It is not a GL.iNet product or an officially supported extension.
 
 ## What you get
 
