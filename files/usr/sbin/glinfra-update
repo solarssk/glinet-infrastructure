@@ -5,6 +5,25 @@ usage() { echo 'Usage: glinfra-update download vX.Y.Z DIR | install DIR ARCH cor
 BASE=/etc/glinfra
 exec 7>/var/lock/glinfra-update.lock
 flock -n 7 || { echo 'Another update is running' >&2; exit 1; }
+rollback_release() {
+  dir="$BASE/rollback/previous"
+  [ -d "$dir" ] || { echo 'No previous verified release cached. See recovery instructions.' >&2; exit 1; }
+  usign -V -p "$BASE/release.pub" -m "$dir/SHA256SUMS" -x "$dir/SHA256SUMS.sig" || return 1
+  list=$(/usr/libexec/glinfra/verify-manifest "$dir" "$(cat "$dir/architecture")" "$(cat "$dir/ui")") || return 1
+  set --
+  for file in $list; do set -- "$@" "$dir/$file";done
+  cp -p /etc/config/glinfra "$BASE/rollback/config.rollback" || return 1
+  /etc/init.d/glinfra stop || return 1
+  opkg install --force-downgrade "$@" || return 1
+  # Configuration belongs to the release being rolled back FROM.
+  cp -p "$BASE/rollback/current/config.before" /etc/config/glinfra || return 1
+  /etc/init.d/glinfra restart || return 1
+  /usr/libexec/glinfra/health || return 1
+  mv "$BASE/rollback/current" "$BASE/rollback/swap" || return 1
+  mv "$BASE/rollback/previous" "$BASE/rollback/current" || return 1
+  mv "$BASE/rollback/swap" "$BASE/rollback/previous" || return 1
+  mv "$BASE/rollback/config.rollback" "$BASE/rollback/current/config.before" || return 1
+}
 case "${1:-}" in
  download)
   tag=${2:-}; target=${3:-}
@@ -50,30 +69,13 @@ case "${1:-}" in
   printf '%s\n' "$ui" > "$BASE/rollback/current/ui"
   if ! opkg install "$@" || ! /etc/init.d/glinfra restart || ! /usr/libexec/glinfra/health; then
    echo 'Update failed. Attempting previous verified package set.' >&2
-   flock -u 7
-   "$0" rollback || { echo 'Automatic rollback unavailable or failed; use documented recovery.' >&2; exit 1; }
+   rollback_release || { echo 'Automatic rollback unavailable or failed; use documented recovery.' >&2; exit 1; }
    rm -rf "$BASE/rollback/previous"
    exit 1
   fi
   ;;
  rollback)
-  dir="$BASE/rollback/previous"
-  [ -d "$dir" ] || { echo 'No previous verified release cached. See recovery instructions.' >&2; exit 1; }
-  usign -V -p "$BASE/release.pub" -m "$dir/SHA256SUMS" -x "$dir/SHA256SUMS.sig"
-  list=$(/usr/libexec/glinfra/verify-manifest "$dir" "$(cat "$dir/architecture")" "$(cat "$dir/ui")")
-  set --
-  for file in $list; do set -- "$@" "$dir/$file";done
-  cp -p /etc/config/glinfra "$BASE/rollback/config.rollback"
-  /etc/init.d/glinfra stop
-  opkg install --force-downgrade "$@"
-  # Configuration belongs to the release being rolled back FROM.
-  cp -p "$BASE/rollback/current/config.before" /etc/config/glinfra
-  /etc/init.d/glinfra restart
-  /usr/libexec/glinfra/health
-  mv "$BASE/rollback/current" "$BASE/rollback/swap"
-  mv "$BASE/rollback/previous" "$BASE/rollback/current"
-  mv "$BASE/rollback/swap" "$BASE/rollback/previous"
-  mv "$BASE/rollback/config.rollback" "$BASE/rollback/current/config.before"
+  rollback_release
   ;;
  *) usage ;;
 esac

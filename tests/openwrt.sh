@@ -8,6 +8,8 @@ sleep 1
 /sbin/procd &
 sleep 1
 sed -i s,http:,https:,g /etc/opkg/distfeeds.conf
+mkdir -p "/work/build/opkg-cache-$TEST_ARCH"
+opkg() { command opkg --cache "/work/build/opkg-cache-$TEST_ARCH" "$@"; }
 opkg update
 version=$(cat /work/VERSION)-1
 opkg install /work/dist/glinet-infrastructure_${version}_all.ipk "/work/dist/glinet-infrastructure-mcp_${version}_${TEST_ARCH}.ipk" /work/dist/luci-app-glinfra_${version}_all.ipk

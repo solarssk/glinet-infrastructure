@@ -27,6 +27,8 @@ def package(name,arch,data,depends,scripts=None,conffiles=()):
  dest=ROOT/'dist'/f'{name}_{VERSION}_{arch}.ipk';dest.parent.mkdir(exist_ok=True);dest.write_bytes(archive(outer));return dest
 BACKEND_PRE=r'''#!/bin/sh
 [ -n "$IPKG_INSTROOT" ] && exit 0
+set -eu
+[ -z "$(uci changes firewall)" ] || { echo 'Commit or revert pending firewall edits before removal' >&2; exit 1; }
 [ ! -x /sbin/fw4 ] || { echo 'fw4 unsupported' >&2; exit 1; }
 [ -z "$(uci changes firewall)" ] || { echo 'Commit or revert pending firewall UCI changes first' >&2; exit 1; }
 '''
@@ -46,6 +48,8 @@ exit 0
 '''
 PRE=r'''#!/bin/sh
 [ -n "$IPKG_INSTROOT" ] && exit 0
+set -eu
+[ -z "$(uci changes firewall)" ] || { echo 'Commit or revert pending firewall edits before removal' >&2; exit 1; }
 # opkg passes upgrade when replacing a package: retain key, UCI and secrets.
 /etc/init.d/glinfra stop || exit 1
 if [ "${1:-}" != upgrade ]; then
@@ -57,6 +61,8 @@ fi
 '''
 NATIVE_PRE=r'''#!/bin/sh
 [ -n "$IPKG_INSTROOT" ] && exit 0
+set -eu
+[ -z "$(uci changes firewall)" ] || { echo 'Commit or revert pending firewall edits before removal' >&2; exit 1; }
 [ -d /usr/share/oui/menu.d ] && [ -d /www/views ] || exit 1
 ubus -v list gl-session 2>/dev/null | grep -q session || exit 1
 '''
