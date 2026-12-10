@@ -5,6 +5,11 @@ on:
     tags: ['v*']
   pull_request:
   workflow_dispatch:
+    inputs:
+      sign:
+        description: Sign packages for verification without publishing a release
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -58,12 +63,10 @@ jobs:
           persist-credentials: false
       - run: sudo apt-get update && sudo apt-get install -y squashfs-tools
       - run: python3 tools/verify-sdk4.py
-  release:
-    if: startsWith(github.ref, 'refs/tags/v')
+  sign:
+    if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.sign)
     needs: [build, sdk4-contract]
     runs-on: ubuntu-24.04
-    permissions:
-      contents: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -73,11 +76,13 @@ jobs:
           pattern: ipks-*
           merge-multiple: true
           path: dist
-      - name: Validate tag and sign release manifest
+      - name: Sign and verify the release manifest
         env:
           RELEASE_SIGNING_KEY: ${{ secrets.RELEASE_SIGNING_KEY }}
         run: |
-          test "$GITHUB_REF_NAME" = "v$(cat VERSION)"
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            test "$GITHUB_REF_NAME" = "v$(cat VERSION)"
+          fi
           tools/openwrt-image.sh x86_64
           (cd dist && sha256sum -- *.ipk > SHA256SUMS)
           umask 077
@@ -85,7 +90,31 @@ jobs:
           trap 'rm -f build/release.key' EXIT
           docker run --rm -v "$PWD:/work" glinfra-openwrt:x86_64 usign -S -s /work/build/release.key -m /work/dist/SHA256SUMS -x /work/dist/SHA256SUMS.sig
           docker run --rm -v "$PWD:/work" glinfra-openwrt:x86_64 usign -V -p /work/keys/release.pub -m /work/dist/SHA256SUMS -x /work/dist/SHA256SUMS.sig
-      - name: Publish verified prerelease
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: signed-ipks
+          path: |
+            dist/*.ipk
+            dist/SHA256SUMS
+            dist/SHA256SUMS.sig
+          if-no-files-found: error
+  release:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: sign
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: signed-ipks
+          path: dist
+      - name: Publish verified release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" dist/*.ipk dist/SHA256SUMS dist/SHA256SUMS.sig --verify-tag --prerelease --title "$GITHUB_REF_NAME — experimental" --notes-file docs/release-notes.md
+        run: |
+          (cd dist && sha256sum -c SHA256SUMS)
+          gh release create "$GITHUB_REF_NAME" dist/*.ipk dist/SHA256SUMS dist/SHA256SUMS.sig --verify-tag --title "$GITHUB_REF_NAME" --notes-file docs/release-notes.md

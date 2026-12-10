@@ -1,6 +1,6 @@
 # Tests and evidence
 
-Date: 2026-12-10. No production-router changes were made.
+The results below distinguish CI and physical firmware tests.
 
 ## Local checks
 
@@ -22,11 +22,24 @@ Container networking is isolated. The kernel is supplied by Docker/the CI host, 
 
 An official MT3000 4.8.1 image was independently hashed and inspected for menu and SPA loader contracts; hashes are recorded in [compatibility](compatibility.md). No vendor binary is redistributed. Static artifact verification is distinct from rendering and using the plugin on a physical device.
 
-## Not yet accepted
+## GL-X2000 hardware acceptance for 0.1.0
 
-Physical router install/configure/upgrade/rollback/uninstall; actual modem signals from this package; packet-level rejection from WAN and guest networks; changing LTE passthrough address on hardware; cold boot/reboot; live SDK4 login/logout/CSRF behavior; browser layout on router firmware. Production deployment requires a separate explicit acceptance request and a recovery path.
+Tested on 2026-12-10 with GL.iNet firmware 4.7.19, OpenWrt 19.07-SNAPSHOT/QSDK and the `aarch64_cortex-a53_neon-vfpv4` opkg target. The test used the IPKs from the [successful main CI build](https://github.com/solarssk/glinet-mcp-metrics/actions/runs/48635772196), verified against the GitHub artifact SHA-256. These were CI artifacts for acceptance, before release signing.
 
-Codecov measures JavaScript statements and branches in the native UI. Lua, shell, Python and router integration results are separate checks. The UI percentage does not represent their coverage.
+| Check | Result |
+|---|---|
+| Install and restore the previous package set | The core, native UI and MCP binary installed as `0.1.0-1` in a controlled downgrade from experimental builds. Restoring the device snapshot recovered the previous packages, UCI settings and authorized SSH keys. |
+| Native admin panel | An authenticated administrator opened **Applications → Infrastructure** and saved metrics port `19100` while services were disabled. The value survived a page reload. **Restore previous** returned the field to `9100`, also confirmed after reload. |
+| Managed metrics | A temporary listener on `19100` returned 636 `node_*` samples. Configuration rollback stopped that listener. The existing exporter continued to return 634 samples. |
+| Native web server | The served view and stylesheet matched the installed files. A status POST without an admin session returned HTTP 401. |
+
+After testing, the three `0.1.0-1` packages were left installed with the original settings restored and SSH MCP disabled. The package installation, configuration rollback and snapshot restore exercised here are separate from a real signed-release update.
+
+## Hardware checks still open
+
+The final 0.1.0 build has no hardware result for signed release-to-release upgrade and cached package rollback, LuCI, full logout/session expiry, modem collection, authenticated MCP commands, WAN/guest reachability, a passthrough address change, cold boot, or uninstall. Some of these are covered by the container matrix or were observed with an earlier experimental build. See [compatibility](compatibility.md) for that evidence.
+
+GitHub Actions measures JavaScript statements and branches in the native UI and sends the LCOV report to SonarQube. Lua, shell, Python and router integration results are separate checks. The UI percentage does not represent their coverage.
 
 The native view uses a stylesheet scoped to its own root element. It reads the
 SDK4 theme variables for cards, inputs, text, borders, and action colors. To

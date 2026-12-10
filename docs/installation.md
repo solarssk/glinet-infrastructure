@@ -53,6 +53,21 @@ The native UI checks for the vendor OUI directories and `gl-session`. If that pa
 
 For later changes, see [configuration](configuration.md) and [signed updates and rollback](updates.md). The verified updater currently selects the matching MCP binary as part of the release set, even if you omitted it at first installation.
 
+## 5. Connect your monitoring or MCP client
+
+For Prometheus, add the router as a target on your Prometheus server. Replace `router.lan` and the port with the address and port reachable from that server.
+
+```yaml
+scrape_configs:
+  - job_name: glinet
+    static_configs:
+      - targets: ["router.lan:9100"]
+```
+
+Check that the target is **UP**. Enable **Collect modem signals** only if you want cellular metrics and have a compatible modem.
+
+For SSH MCP, configure a client that supports Streamable HTTP and custom headers. For example, use `http://router.lan:8000/mcp`, replacing `router.lan` with the router’s management address and `8000` with the configured MCP port. Set the `X-MCP-AUTH` header from the token stored on the router in `/etc/glinfra/token`. Keep that value in the client's secret store. For remote use, point the client at your authenticated HTTPS gateway and keep access to the HTTP origin restricted to the management network.
+
 ## Existing installations
 
 Do not install over a manually configured service without planning the port and collector migration. This package does not disable pre-existing exporters, replace SSH configuration, remove old custom firewall chains or import production credentials. Identical `glinet_modem_*` collectors can cause duplicate metrics; leave radio collection off until the old custom collector is retired explicitly.
