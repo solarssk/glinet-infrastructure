@@ -1,4 +1,4 @@
-(function () {
+module.exports = (function () {
   'use strict';
   function token() {
     var m = document.cookie.match(/(?:^|;\s*)Admin-Token=([^;]*)/);

@@ -3,7 +3,7 @@
 import argparse,gzip,hashlib,io,json,os,pathlib,shutil,tarfile
 ROOT=pathlib.Path(__file__).resolve().parents[1]
 VERSION=(ROOT/'VERSION').read_text().strip()+'-1'
-ARCHES={'aarch64_cortex-a53':'arm64','x86_64':'amd64'}
+ARCHES={'aarch64_cortex-a53':'arm64','aarch64_cortex-a53_neon-vfpv4':'arm64','x86_64':'amd64'}
 DEPS='libc, procd, uci, ubus, lua, libuci-lua, libubus-lua, luci-lib-jsonc, iptables, ip6tables, iptables-mod-nat-extra, iptables-mod-extra, flock, ip-full, coreutils-stat, prometheus-node-exporter-lua, openssl-util, openssh-keygen, usign, curl, ca-bundle'
 def archive(files):
  b=io.BytesIO()
@@ -74,7 +74,7 @@ def main():
   if f.is_file() and (f.name.upper().startswith(('LICENSE','LICENCE','COPYING','NOTICE'))):
    notices+='\n--- '+str(f.relative_to(ROOT/'build/mcp-ssh-fleet'))+' ---\n'+f.read_text(errors='replace')+'\n'
  package('glinet-infrastructure-mcp',a.arch,{'usr/bin/mcp-ssh-fleet':(a.fleet.read_bytes(),0o755),'usr/share/glinfra/mcp-LICENSES.txt':(notices.encode(),0o644)},'libc, glinet-infrastructure')
- native=tree(ROOT/'native');native['www/views/gl-sdk4-ui-glinfra.common.js.gz']=(gzip.compress((ROOT/'ui/native.js').read_bytes(),mtime=0),0o644)
+ native=tree(ROOT/'native');native['www/views/gl-sdk4-ui-glinfra.common.js.gz']=(gzip.compress(b'(function () { const module = {exports: {}};\n'+(ROOT/'ui/native.js').read_bytes()+b'\nreturn module.exports; }())\n',mtime=0),0o644)
  package('gl-sdk4-ui-glinfra','all',native,'glinet-infrastructure, gl-sdk4-ui-core, gl-oui-rpc',{'preinst':NATIVE_PRE})
  package('luci-app-glinfra','all',tree(ROOT/'luci'),'glinet-infrastructure, luci-compat')
  files=sorted((ROOT/'dist').glob('*.ipk'))

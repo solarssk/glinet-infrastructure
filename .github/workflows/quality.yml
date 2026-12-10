@@ -1,0 +1,44 @@
+name: Repository quality
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '20 4 * * 3'
+permissions:
+  contents: read
+concurrency:
+  group: quality-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  quality:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+        with:
+          go-version: '1.26.1'
+          cache: false
+      - name: Workflow lint and static analysis
+        run: |
+          go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.12
+          pipx run --spec zizmor==1.30.0 zizmor --offline .github/workflows
+          pipx run --spec semgrep==1.172.0 semgrep scan --config p/ci --error --metrics off files native luci ui tools
+      - name: Scan changes for secrets
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if [ -n "$BASE_SHA" ]; then
+            go run github.com/zricethezav/gitleaks/v8@v8.30.1 git --redact --log-opts="$BASE_SHA..$HEAD_SHA"
+          else
+            go run github.com/zricethezav/gitleaks/v8@v8.30.1 dir --redact .
+          fi
+      - name: Audit the pinned SSH Fleet dependency
+        run: |
+          tools/build-fleet.sh amd64
+          cd build/mcp-ssh-fleet
+          go run golang.org/x/vuln/cmd/govulncheck@v1.10.0 -mode=binary ../mcp-ssh-fleet-amd64

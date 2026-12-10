@@ -1,23 +1,16 @@
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
-const vm = require('node:vm');
-
-const filename = path.resolve('ui/native.js');
-const source = fs.readFileSync(filename, 'utf8');
 const calls = [];
 let rejectApply = false;
-const component = vm.runInNewContext(source, {
-  document: { cookie: 'Admin-Token=abc123' },
-  async fetch(url, request) {
-    const body = JSON.parse(request.body);
-    calls.push({url, request, body});
-    if (rejectApply && body.action === 'apply') {
-      return {ok: false, json: async () => ({error: 'Invalid device'})};
-    }
-    return {ok: true, json: async () => ({config: {enabled: '0'}, version: 'test'})};
+globalThis.document = {cookie: 'Admin-Token=abc123'};
+globalThis.fetch = async (url, request) => {
+  const body = JSON.parse(request.body);
+  calls.push({url, request, body});
+  if (rejectApply && body.action === 'apply') {
+    return {ok: false, json: async () => ({error: 'Invalid device'})};
   }
-}, {filename});
+  return {ok: true, json: async () => ({config: {enabled: '0'}, version: 'test'})};
+};
+const component = require('../ui/native.js');
 
 async function run() {
   assert.equal(component.name, 'glinfra');
