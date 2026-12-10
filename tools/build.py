@@ -73,7 +73,7 @@ def main():
  package('glinet-infrastructure','all',backend,DEPS,{'preinst':BACKEND_PRE,'postinst':POST,'prerm':PRE},['/etc/config/glinfra','/etc/glinfra/release.pub'])
  notices=(ROOT/'licenses/mcp-ssh-fleet.txt').read_text()+'\n'
  for f in sorted((ROOT/'build/mcp-ssh-fleet/vendor').rglob('*')):
-  if f.is_file() and (f.name.upper().startswith(('LICENSE','COPYING','NOTICE'))):
+  if f.is_file() and (f.name.upper().startswith(('LICENSE','LICENCE','COPYING','NOTICE'))):
    notices+='\n--- '+str(f.relative_to(ROOT/'build/mcp-ssh-fleet'))+' ---\n'+f.read_text(errors='replace')+'\n'
  package('glinet-infrastructure-mcp',a.arch,{'usr/bin/mcp-ssh-fleet':(a.fleet.read_bytes(),0o755),'usr/share/glinfra/mcp-LICENSES.txt':(notices.encode(),0o644)},'libc, glinet-infrastructure')
  native=tree(ROOT/'native');native['www/views/gl-sdk4-ui-glinfra.common.js.gz']=(gzip.compress((ROOT/'ui/native.js').read_bytes(),mtime=0),0o644)
