@@ -25,3 +25,5 @@ An official MT3000 4.8.1 image was independently hashed and inspected for menu a
 ## Not yet accepted
 
 Physical router install/configure/upgrade/rollback/uninstall; actual modem signals from this package; packet-level rejection from WAN and guest networks; changing LTE passthrough address on hardware; cold boot/reboot; live SDK4 login/logout/CSRF behavior; browser layout on router firmware. Production deployment requires a separate explicit acceptance request and a recovery path.
+
+Codecov measures JavaScript statements and branches in the native UI. Lua, shell, Python and router integration results are separate checks. The UI percentage does not represent their coverage.

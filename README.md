@@ -1,5 +1,10 @@
 # GL.iNet Infrastructure
 
+[![CI](https://github.com/solarssk/glinet-infrastructure/actions/workflows/ci.yml/badge.svg)](https://github.com/solarssk/glinet-infrastructure/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/solarssk/glinet-infrastructure?include_prereleases)](https://github.com/solarssk/glinet-infrastructure/releases)
+[![License](https://img.shields.io/github/license/solarssk/glinet-infrastructure)](LICENSE)
+
+
 Run **Prometheus metrics and an optional SSH MCP server** on a GL.iNet router, with configuration in its **Applications → Infrastructure** page. A separate LuCI interface and the same UCI backend work without the GL.iNet panel.
 
 This project is for people who want to manage their own routers and collect cellular signal metrics. It also handles a GL.iNet passthrough edge case: the router's LAN address can change while its logical management address stays the same. The package refreshes its own forwarding rules and restarts listeners on the new address.

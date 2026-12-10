@@ -12,6 +12,14 @@ The backend is intentionally **fw3 / iptables only**. It requires IPv4 and IPv6 
 
 The source scripts were previously accepted on a GL-X2000 running vendor 4.7.19 / OpenWrt 19.07-SNAPSHOT/QSDK. That is provenance for the original scripts, **not acceptance of these new packages**. The production router has not been changed. Exact GL-X2000 opkg ABI, feed dependency availability, generated key compatibility and all package lifecycle operations still need a lab-device check.
 
+A read-only check on a GL-X2000 found that its package manager accepts
+`aarch64_cortex-a53_neon-vfpv4`. The current release publishes
+`aarch64_cortex-a53`, which is a different opkg architecture label. The MCP
+package and verified release installer therefore do not support this GL-X2000
+firmware. Do not force the package architecture. The router exposed the OUI
+directories and `gl-session.session`. Those observations leave native view
+loading and authenticated configuration on this firmware unverified.
+
 ## Native Applications page
 
 The implementation uses `/usr/share/oui/menu.d/glinfra.json` and `/www/views/gl-sdk4-ui-glinfra.common.js.gz`. It adds an Applications child rather than patching the vendor SPA. The view is evaluated as a Vue component and sends explicit admin-session headers to a plugin-owned CGI.
