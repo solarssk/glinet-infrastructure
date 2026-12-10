@@ -18,7 +18,9 @@ if [ ! -s "$D/id_ed25519" ]; then
   printf '\000\000\000\013ssh-ed25519\000\000\000\040'
   tail -c 32 "$tmp/public.der"
  } > "$tmp/public.blob"
- printf 'ssh-ed25519 %s\n' "$(base64 < "$tmp/public.blob" | tr -d '\n')" > "$tmp/public.key"
+ encoded=$(openssl base64 -A -in "$tmp/public.blob")
+ [ "${#encoded}" = 68 ]
+ printf 'ssh-ed25519 %s\n' "$encoded" > "$tmp/public.key"
  mv "$tmp/public.key" "$D/public.key"
  mv "$tmp/key" "$D/id_ed25519"
 elif [ ! -s "$D/public.key" ]; then
