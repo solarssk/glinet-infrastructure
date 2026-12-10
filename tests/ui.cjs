@@ -24,7 +24,18 @@ async function run() {
   assert.equal(calls[0].request.headers['X-GL-Admin-Token'], 'abc123');
   assert.equal(calls[0].request.method, 'POST');
   assert.equal(calls[0].body.action, 'status');
-  assert.equal(component.render.call(context, (tag, props, children) => ({tag, props, children})).tag, 'div');
+  const render = (tag, props, children) => ({tag, props, children});
+  const view = component.render.call(context, render);
+  assert.equal(view.props.class, 'glinfra');
+  assert.equal(view.children[0].props.attrs.href, '/views/glinfra.css');
+  assert.equal(view.children.filter(child => child.tag === 'section').length, 3);
+
+  const sections = view.children.filter(child => child.tag === 'section');
+  const masterSwitch = sections[0].props[0].props[1].children[1];
+  masterSwitch.props.on.change({target: {checked: true}});
+  assert.equal(context.config.enabled, '1');
+  assert.equal(context.status.config.enabled, '0');
+
 
   context.config.enabled = '1';
   await context.action('apply');
