@@ -1,7 +1,7 @@
 module.exports = (function () {
   'use strict';
   function token() {
-    var m = /(?:^|;\s*)Admin-Token=([^;]*)/.exec(document.cookie);
+    const m = /(?:^|;\s*)Admin-Token=([^;]*)/.exec(document.cookie);
     return m ? decodeURIComponent(m[1]) : '';
   }
   return {
@@ -63,7 +63,7 @@ module.exports = (function () {
           })
         ]);
       };
-      var children=[h('h2','Infrastructure'),h('p','LAN management, cellular metrics and SSH MCP. Settings are shared with LuCI and UCI.')];
+      const children=[h('h2','Infrastructure'),h('p','LAN management, cellular metrics and SSH MCP. Settings are shared with LuCI and UCI.')];
       if(this.error) children.push(h('p',{attrs:{role:'alert'},style:{color:'#b00020'}},this.error));
       if(this.notice) children.push(h('p',{attrs:{role:'status'}},this.notice));
       if(this.config) {
