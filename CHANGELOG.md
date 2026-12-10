@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.5 — 2026-12-10
+
+Use the SDK4 title and buttons, and size settings rows to match the firmware’s compact configuration views.
+
 ## 0.1.4 — 2026-12-10
 
 Restyle the native Infrastructure page with SDK4 theme colors, service cards and clearer configuration actions.
