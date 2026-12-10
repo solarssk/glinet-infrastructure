@@ -1,4 +1,4 @@
-import hashlib,io,pathlib,tarfile,unittest
+import gzip,hashlib,io,pathlib,tarfile,unittest
 ROOT=pathlib.Path(__file__).resolve().parents[1]
 class Packages(unittest.TestCase):
  def test_layout_and_defaults(self):
@@ -14,6 +14,12 @@ class Packages(unittest.TestCase):
      if p.name.startswith('glinet-infrastructure_'):
       config=data.extractfile('./etc/config/glinfra').read().decode();self.assertIn("option mcp_enabled '0'",config);self.assertIn("option management_ip ''",config)
       self.assertFalse(any(n.endswith(('token','id_ed25519','inventory.yaml')) for n in data.getnames()))
+     if p.name.startswith('gl-sdk4-ui-glinfra_'):
+      css=(ROOT/'native/www/views/glinfra.css').read_bytes()
+      name=f'glinfra.{hashlib.sha256(css).hexdigest()[:12]}.css'
+      self.assertEqual(data.extractfile(f'./www/views/{name}').read(),css)
+      view=gzip.decompress(data.extractfile('./www/views/gl-sdk4-ui-glinfra.common.js.gz').read())
+      self.assertIn(f'/views/{name}'.encode(),view)
  def test_manifest(self):
   for line in (ROOT/'dist/SHA256SUMS').read_text().splitlines():
    digest,name=line.split('  ');self.assertEqual(digest,hashlib.sha256((ROOT/'dist'/name).read_bytes()).hexdigest())

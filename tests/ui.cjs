@@ -24,7 +24,22 @@ async function run() {
   assert.equal(calls[0].request.headers['X-GL-Admin-Token'], 'abc123');
   assert.equal(calls[0].request.method, 'POST');
   assert.equal(calls[0].body.action, 'status');
-  assert.equal(component.render.call(context, (tag, props, children) => ({tag, props, children})).tag, 'div');
+  const render = (tag, props, children) => ({tag, props, children});
+  const view = component.render.call(context, render);
+  assert.equal(view.props.class, 'glinfra');
+  assert.equal(view.children[0].props.attrs.href, '/views/glinfra.css');
+  const cards = view.children.filter(child => child.tag === 'section');
+  assert.deepEqual(cards.map(card => card.children[0].children[0].props),
+    ['Status', 'Management LAN', 'Prometheus', 'SSH MCP']);
+  const rows = cards[0].children[1].children;
+  assert.deepEqual(rows.map(row => row.props.map(cell => cell.props)), [
+    ['Infrastructure services', 'Disabled'], ['Modem', 'Not detected'], ['IP passthrough', 'Disabled']
+  ]);
+  const masterSwitch = cards[1].children[0].children[1].children[1];
+  masterSwitch.props.on.change({target: {checked: true}});
+  assert.equal(context.config.enabled, '1');
+  assert.equal(context.status.config.enabled, '0');
+
 
   context.config.enabled = '1';
   await context.action('apply');

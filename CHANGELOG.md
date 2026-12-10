@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.1.6 — 2026-12-10
+
+Use the full SDK4 content area for the outer card and bound the inner form to 635 px. Package the stylesheet under a content-specific URL so views never reuse a stale stylesheet.
+
+## 0.1.5 — 2026-12-10
+
+Use the SDK4 title and buttons, and size settings rows to match the firmware’s compact configuration views.
+
+## 0.1.4 — 2026-12-10
+
+Restyle the native Infrastructure page with SDK4 theme colors, service cards and clearer configuration actions.
+
 ## 0.1.3 — 2026-12-10
 
 Generate Ed25519 credentials through OpenSSL so MCP does not require the OpenSSH keygen package on GL-X2000 firmware.
