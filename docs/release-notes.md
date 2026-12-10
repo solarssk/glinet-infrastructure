@@ -1,1 +1,1 @@
-The Infrastructure panel uses native SDK4 title and action components, a compact settings column, and narrower port controls. This release fixes the Apply label contrast seen on GL-X2000 and keeps configuration behavior unchanged.
+Infrastructure uses a full-width outer card and a compact 635 px settings column, matching the layout hierarchy of the firmware settings pages. Each build uses a stylesheet URL derived from its content so browser caches cannot combine a new view with old CSS. This release remains experimental.

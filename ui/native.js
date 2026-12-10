@@ -82,7 +82,7 @@ module.exports = (function () {
       if (this.error) children.push(h('p', {class: 'gi-note gi-error', attrs: {role: 'alert'}}, this.error));
       if (this.config && this.status) {
         const enabled = this.status.config.enabled === '1';
-        children.push(
+        children.push(h('div', {class: 'gi-surface'}, [h('div', {class: 'gi-main'}, [
           h('div', {class: 'gi-status'}, [
             h('span', {class: ['gi-chip', {'gi-chip-active': enabled}]}, enabled ? 'Services enabled' : 'Services disabled'),
             h('span', {class: 'gi-chip'}, this.status.modem_available ? 'Modem available' : 'No modem detected'),
@@ -123,7 +123,7 @@ module.exports = (function () {
               button('apply', this.busy ? 'Working…' : 'Apply settings', true)
             ])
           ])
-        );
+        ])]));
       } else if (!this.error) {
         children.push(h('p', {class: 'gi-muted', attrs: {role: 'status'}}, 'Loading settings…'));
       }
