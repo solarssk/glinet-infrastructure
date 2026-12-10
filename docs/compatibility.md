@@ -21,6 +21,15 @@ package selection and lifecycle. GL-X2000 firmware 4.7.19 uses a different
 OpenWrt base, so dependencies, native panel and passthrough still need a
 hardware test. The router exposed the OUI directories and `gl-session.session`.
 
+A follow-up read-only check on that firmware confirmed that Lua could load
+`uci` and `ubus` but could not load `luci.jsonc`. The current package
+inventory also lacked `luci-lib-jsonc`, `iptables-mod-nat-extra`,
+`coreutils-stat`, `openssh-keygen` and `luci-compat`. The local opkg index
+did not list those names. This does not establish what a refreshed vendor feed
+would provide. Verify the dependencies with the exact firmware or a spare
+device before installing. The separate `stat` and `ssh-keygen` commands were
+already present, which does not satisfy opkg package dependencies by itself.
+
 ## Native Applications page
 
 The implementation uses `/usr/share/oui/menu.d/glinfra.json` and `/www/views/gl-sdk4-ui-glinfra.common.js.gz`. It adds an Applications child rather than patching the vendor SPA. The view is evaluated as a Vue component and sends explicit admin-session headers to a plugin-owned CGI.

@@ -4,6 +4,7 @@
 [![Release](https://img.shields.io/github/v/release/solarssk/glinet-infrastructure?include_prereleases)](https://github.com/solarssk/glinet-infrastructure/releases)
 [![License](https://img.shields.io/github/license/solarssk/glinet-infrastructure)](LICENSE)
 
+[![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/solarssk/glinet-infrastructure/badge)](https://securityscorecards.dev/viewer/?uri=github.com/solarssk/glinet-infrastructure)
 
 Run **Prometheus metrics and an optional SSH MCP server** on a GL.iNet router, with configuration in its **Applications → Infrastructure** page. A separate LuCI interface and the same UCI backend work without the GL.iNet panel.
 
