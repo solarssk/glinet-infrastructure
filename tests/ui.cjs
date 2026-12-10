@@ -28,13 +28,14 @@ async function run() {
   const view = component.render.call(context, render);
   assert.equal(view.props.class, 'glinfra');
   assert.equal(view.children[0].props.attrs.href, '/views/glinfra.css');
-  const surface = view.children.find(child => child.props?.class === 'gi-surface');
-  const content = surface.children[0];
-  assert.equal(content.props.class, 'gi-main');
-  assert.equal(content.children.filter(child => child.tag === 'section').length, 3);
-
-  const management = content.children.find(child => child.tag === 'section');
-  const masterSwitch = management.children[0].children[1].children[1];
+  const cards = view.children.filter(child => child.tag === 'section');
+  assert.deepEqual(cards.map(card => card.children[0].children[0].props),
+    ['Status', 'Management LAN', 'Prometheus', 'SSH MCP']);
+  const rows = cards[0].children[1].children;
+  assert.deepEqual(rows.map(row => row.props.map(cell => cell.props)), [
+    ['Infrastructure services', 'Disabled'], ['Modem', 'Not detected'], ['IP passthrough', 'Disabled']
+  ]);
+  const masterSwitch = cards[1].children[0].children[1].children[1];
   masterSwitch.props.on.change({target: {checked: true}});
   assert.equal(context.config.enabled, '1');
   assert.equal(context.status.config.enabled, '0');

@@ -65,10 +65,10 @@ module.exports = (function () {
       };
       const card = (title, description, control, content = []) => h('section', {class: 'gi-card'}, [
         h('div', {class: 'gi-card-head'}, [
-          h('div', [h('h3', title), h('p', {class: 'gi-muted'}, description)]),
+          h('h3', title),
           control
         ]),
-        ...content
+        h('div', {class: 'gi-card-body'}, [h('p', {class: 'gi-muted'}, description), ...content])
       ]);
       const button = (action, label, primary = false) => h('gl-button', {
         class: 'gi-button',
@@ -82,12 +82,14 @@ module.exports = (function () {
       if (this.error) children.push(h('p', {class: 'gi-note gi-error', attrs: {role: 'alert'}}, this.error));
       if (this.config && this.status) {
         const enabled = this.status.config.enabled === '1';
-        children.push(h('div', {class: 'gi-surface'}, [h('div', {class: 'gi-main'}, [
-          h('div', {class: 'gi-status'}, [
-            h('span', {class: ['gi-chip', {'gi-chip-active': enabled}]}, enabled ? 'Services enabled' : 'Services disabled'),
-            h('span', {class: 'gi-chip'}, this.status.modem_available ? 'Modem available' : 'No modem detected'),
-            h('span', {class: 'gi-chip'}, this.status.passthrough ? 'Passthrough detected' : 'Passthrough off'),
-            h('span', {class: 'gi-chip'}, 'v' + this.status.version)
+        children.push(
+          h('section', {class: 'gi-card'}, [
+            h('div', {class: 'gi-card-head'}, [h('h3', 'Status')]),
+            h('dl', {class: 'gi-card-body gi-status'}, [
+              ['Infrastructure services', enabled ? 'Enabled' : 'Disabled'],
+              ['Modem', this.status.modem_available ? 'Available' : 'Not detected'],
+              ['IP passthrough', this.status.passthrough ? 'Enabled' : 'Disabled']
+            ].map(([label, value]) => h('div', [h('dt', label), h('dd', value)])))
           ]),
           card('Management LAN', 'Select the interface and management address.', field('enabled', 'Enable services', 'checkbox'), [
             h('div', {class: 'gi-grid'}, [
@@ -107,12 +109,16 @@ module.exports = (function () {
               h('p', 'MCP can run commands as root. The router uses HTTP and trusts the SSH host key on first use for each process. Use a trusted management LAN and an authenticated HTTPS gateway.'),
               field('mcp_ack_root', 'Allow root command execution', 'checkbox')
             ]),
-            h('div', {class: 'gi-actions gi-footer'}, [
-              h('div', [
-                h('p', this.status.credentials_ready ? 'Credentials provisioned' : 'Credentials not provisioned'),
-                h('p', {class: 'gi-muted'}, 'Token file: /etc/glinfra/token')
+            h('div', {class: 'gi-credentials'}, [
+              h('div', {class: 'gi-credentials-copy'}, [
+                h('p', this.status.credentials_ready ? 'MCP token exists' : 'MCP token has not been created'),
+                h('p', {class: 'gi-muted gi-credentials-help'}, [
+                  'This creates any missing credentials. MCP clients use the token in ',
+                  h('code', '/etc/glinfra/token'),
+                  ' to authenticate. SSH MCP uses a dedicated key to connect to the router as root. This action does not enable SSH MCP.'
+                ])
               ]),
-              button('provision', 'Provision credentials')
+              button('provision', 'Set up credentials')
             ])
           ]),
           h('footer', {class: 'gi-actions gi-footer'}, [
@@ -123,7 +129,7 @@ module.exports = (function () {
               button('apply', this.busy ? 'Working…' : 'Apply settings', true)
             ])
           ])
-        ])]));
+        );
       } else if (!this.error) {
         children.push(h('p', {class: 'gi-muted', attrs: {role: 'status'}}, 'Loading settings…'));
       }

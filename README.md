@@ -1,10 +1,10 @@
 # GL.iNet Infrastructure
 
-[![CI](https://github.com/solarssk/glinet-infrastructure/actions/workflows/ci.yml/badge.svg)](https://github.com/solarssk/glinet-infrastructure/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/solarssk/glinet-infrastructure?include_prereleases)](https://github.com/solarssk/glinet-infrastructure/releases)
-[![License](https://img.shields.io/github/license/solarssk/glinet-infrastructure)](LICENSE)
+[![CI](https://github.com/solarssk/glinet-mcp-metrics/actions/workflows/ci.yml/badge.svg)](https://github.com/solarssk/glinet-mcp-metrics/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/solarssk/glinet-mcp-metrics?include_prereleases)](https://github.com/solarssk/glinet-mcp-metrics/releases)
+[![License](https://img.shields.io/github/license/solarssk/glinet-mcp-metrics)](LICENSE)
 
-[![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/solarssk/glinet-infrastructure/badge)](https://securityscorecards.dev/viewer/?uri=github.com/solarssk/glinet-infrastructure)
+[![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/solarssk/glinet-mcp-metrics/badge)](https://securityscorecards.dev/viewer/?uri=github.com/solarssk/glinet-mcp-metrics)
 
 Run **Prometheus metrics and an optional SSH MCP server** on a GL.iNet router, with configuration in its **Applications → Infrastructure** page. A separate LuCI interface and the same UCI backend work without the GL.iNet panel.
 
@@ -28,7 +28,7 @@ MCP is powerful: a client with the token can execute commands as **root**. Enabl
 ## Install
 
 1. Check `opkg print-architecture` and the [firmware limitations](docs/compatibility.md). This release supports `aarch64_cortex-a53`, `aarch64_cortex-a53_neon-vfpv4` and `x86_64` package targets with fw3/iptables. fw4/nftables and other architectures are rejected.
-2. Download the packages, `SHA256SUMS` and `SHA256SUMS.sig` from [Releases](https://github.com/solarssk/glinet-infrastructure/releases). Verify the signature and checksums as shown in the [installation guide](docs/installation.md).
+2. Download the packages, `SHA256SUMS` and `SHA256SUMS.sig` from [Releases](https://github.com/solarssk/glinet-mcp-metrics/releases). Verify the signature and checksums as shown in the [installation guide](docs/installation.md).
 3. Install the backend and the matching MCP package; choose the native UI, LuCI, or both. Refresh the router panel. The upstream exporter dependency may enable its own loopback-only service; this package leaves that service's configuration alone.
 4. Open **Applications → Infrastructure**, or **LuCI → Services → Infrastructure**. Select the management LAN device, then enable only the services you need. A logical management IPv4 is optional; leave it empty on ordinary routed LANs.
 5. For MCP, click **Provision MCP credentials**, acknowledge root access, and enable MCP. The token stays in `/etc/glinfra/token`; read it locally to configure your gateway. It is never returned by the UI. Provisioning is repeatable without duplicate authorized keys.
