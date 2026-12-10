@@ -27,7 +27,10 @@ The core, native UI and MCP packages installed. On separate test ports the
 new exporter returned 636 node samples, MCP returned 401 without a token,
 and authorized MCP executed a benign command via the local SSH server.
 The native web server served the exact installed gzip view with HTTP 200.
-The CGI rejected an unauthenticated POST with HTTP 401.
+The CGI rejected an unauthenticated POST with HTTP 401. The installed Lua
+collector recorded seven samples in a one-shot test against the live modem
+UBUS service, with its enable flags set only in the Lua test process.
+Configuration rollback restored the default disabled values.
 
 After testing, the temporary listeners and SSH credentials were removed.
 The original authorized-key file matched its pre-test checksum and existing
