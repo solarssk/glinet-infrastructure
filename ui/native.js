@@ -54,7 +54,7 @@ module.exports = (function () {
           }
           this.config[key] = value;
         };
-        return h('label', {class: checkbox ? 'gi-switch' : 'gi-field'}, [
+        return h('label', {class: checkbox ? 'gi-switch' : ['gi-field', {'gi-port': type === 'number'}]}, [
           h('span', label),
           h('input', {
             attrs: {type, disabled: this.busy, max: type === 'number' ? 65535 : undefined},
@@ -83,10 +83,13 @@ module.exports = (function () {
       if (this.config && this.status) {
         const enabled = this.status.config.enabled === '1';
         children.push(
-          h('div', {class: 'gi-status'}, [
-            h('span', {class: ['gi-chip', {'gi-chip-active': enabled}]}, enabled ? 'Services enabled' : 'Services disabled'),
-            h('span', {class: 'gi-chip'}, this.status.modem_available ? 'Modem available' : 'No modem detected'),
-            h('span', {class: 'gi-chip'}, this.status.passthrough ? 'Passthrough detected' : 'Passthrough off')
+          h('section', {class: 'gi-card'}, [
+            h('div', {class: 'gi-card-head'}, [h('h3', 'Status')]),
+            h('dl', {class: 'gi-card-body gi-status'}, [
+              ['Infrastructure services', enabled ? 'Enabled' : 'Disabled'],
+              ['Modem', this.status.modem_available ? 'Available' : 'Not detected'],
+              ['IP passthrough', this.status.passthrough ? 'Enabled' : 'Disabled']
+            ].map(([label, value]) => h('div', [h('dt', label), h('dd', value)])))
           ]),
           card('Management LAN', 'Select the interface and management address.', field('enabled', 'Enable services', 'checkbox'), [
             h('div', {class: 'gi-grid'}, [
@@ -107,11 +110,13 @@ module.exports = (function () {
               field('mcp_ack_root', 'Allow root command execution', 'checkbox')
             ]),
             h('div', {class: 'gi-actions gi-footer'}, [
-              h('div', [
-                h('p', this.status.credentials_ready ? 'Credentials provisioned' : 'Credentials not provisioned'),
-                h('p', {class: 'gi-muted'}, 'Token file: /etc/glinfra/token')
-              ]),
-              button('provision', 'Provision credentials')
+              h('p', this.status.credentials_ready ? 'MCP token exists' : 'MCP token has not been created'),
+              button('provision', 'Set up credentials')
+            ]),
+            h('p', {class: 'gi-muted gi-credentials-help'}, [
+              'This creates any missing credentials. MCP clients use the token in ',
+              h('code', '/etc/glinfra/token'),
+              ' to authenticate. SSH MCP uses a dedicated key to connect to the router as root. This action does not enable SSH MCP.'
             ])
           ]),
           h('footer', {class: 'gi-actions gi-footer'}, [

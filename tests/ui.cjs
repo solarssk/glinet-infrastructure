@@ -30,8 +30,12 @@ async function run() {
   assert.equal(view.children[0].props.attrs.href, '/views/glinfra.css');
   const cards = view.children.filter(child => child.tag === 'section');
   assert.deepEqual(cards.map(card => card.children[0].children[0].props),
-    ['Management LAN', 'Prometheus', 'SSH MCP']);
-  const masterSwitch = cards[0].children[0].children[1].children[1];
+    ['Status', 'Management LAN', 'Prometheus', 'SSH MCP']);
+  const rows = cards[0].children[1].children;
+  assert.deepEqual(rows.map(row => row.props.map(cell => cell.props)), [
+    ['Infrastructure services', 'Disabled'], ['Modem', 'Not detected'], ['IP passthrough', 'Disabled']
+  ]);
+  const masterSwitch = cards[1].children[0].children[1].children[1];
   masterSwitch.props.on.change({target: {checked: true}});
   assert.equal(context.config.enabled, '1');
   assert.equal(context.status.config.enabled, '0');
