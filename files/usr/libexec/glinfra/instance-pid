@@ -1,0 +1,6 @@
+#!/usr/bin/lua
+local u=require('ubus').connect();if not u then os.exit(1) end
+local s=u:call('service','list',{name='glinfra'});u:close()
+local i=s and s.glinfra and s.glinfra.instances and s.glinfra.instances[arg[1]]
+if not i or not i.running or type(i.pid)~='number' then os.exit(1) end
+print(i.pid)

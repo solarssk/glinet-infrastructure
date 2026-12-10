@@ -1,0 +1,18 @@
+#!/bin/sh
+set -eu
+# shellcheck source=files/usr/libexec/glinfra/common.sh
+. /usr/libexec/glinfra/common.sh
+load_config
+[ "$enabled" = 1 ] || exit 0
+A=$(address); [ -n "$A" ]
+for _attempt in 1 2 3 4 5 6 7 8 9 10; do
+ ok=1
+ for kind in metrics mcp; do
+  case "$kind" in metrics) [ "$metrics_enabled" = 1 ] || continue; P=$metrics_port ;; mcp) [ "$mcp_enabled" = 1 ] || continue; P=$mcp_port ;; esac
+  pid=$(/usr/libexec/glinfra/instance-pid "$kind") || { ok=0; continue; }
+  netstat -lntp 2>/dev/null | awk -v a="$A:$P" -v pid="$pid/" '$4==a && $6=="LISTEN" && index($7,pid)==1 {ok=1} END {exit !ok}' || ok=0
+ done
+ [ "$ok" = 1 ] && exit 0
+ sleep 1
+done
+exit 1

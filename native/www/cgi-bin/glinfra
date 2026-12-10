@@ -1,0 +1,39 @@
+#!/usr/bin/lua
+local json=require('luci.jsonc')
+local function reply(status,data)
+ io.write('Status: '..status..'\r\nContent-Type: application/json\r\nCache-Control: no-store\r\nX-Content-Type-Options: nosniff\r\n\r\n'..json.stringify(data)..'\n');os.exit(0)
+end
+if os.getenv('REQUEST_METHOD')~='POST' then reply('405 Method Not Allowed',{error='POST required'}) end
+local sid=os.getenv('HTTP_X_GL_ADMIN_TOKEN') or ''
+if #sid~=32 or not sid:match('^[A-Za-z0-9]+$') then reply('401 Unauthorized',{error='Invalid admin session'}) end
+local ub=require('ubus').connect()
+if not ub then reply('503 Service Unavailable',{error='Session service unavailable'}) end
+local ok,session=pcall(ub.call,ub,'gl-session','session',{sid=sid});ub:close()
+if not ok or type(session)~='table' or not session.username then reply('401 Unauthorized',{error='Expired admin session'}) end
+if session.aclgroup~='root' then reply('403 Forbidden',{error='Administrator required'}) end
+if os.getenv('CONTENT_TYPE')~='application/json' then reply('415 Unsupported Media Type',{error='JSON required'}) end
+local n=tonumber(os.getenv('CONTENT_LENGTH') or '')
+if not n or n<2 or n>8192 or n%1~=0 then reply('413 Content Too Large',{error='Invalid body size'}) end
+local body=io.read(n)
+if not body or #body~=n then reply('400 Bad Request',{error='Incomplete body'}) end
+local parsed,req=pcall(json.parse,body)
+if not parsed or type(req)~='table' then reply('400 Bad Request',{error='Invalid JSON'}) end
+local actions={status=true,apply=true,provision=true,['rollback-config']=true}
+if not actions[req.action] then reply('400 Bad Request',{error='Unknown action'}) end
+
+-- A private temp directory contains request/response, never a shared predictable file.
+local pipe=io.popen('mktemp -d /var/run/glinfra-api.XXXXXX');local dir=pipe:read('*l');pipe:close()
+if not dir or not dir:match('^/var/run/glinfra%-api%.[%w]+$') then reply('500 Internal Server Error',{error='Temporary directory failed'}) end
+local f=io.open(dir..'/input','w')
+if not f then reply('500 Internal Server Error',{error='Temporary input failed'}) end
+f:write(json.stringify(req.config or {}));f:close()
+local command='/usr/sbin/glinfra '..req.action..' < '..dir..'/input > '..dir..'/output 2> '..dir..'/error'
+local a,b,c=os.execute('umask 077; '..command)
+local good=a==0 or (a==true and (c==nil or c==0))
+local function read(p) local h=io.open(p);if not h then return '' end;local s=h:read('*a');h:close();return s end
+local output=read(dir..'/output');local err=read(dir..'/error')
+os.remove(dir..'/input');os.remove(dir..'/output');os.remove(dir..'/error');os.remove(dir)
+if not good then reply('400 Bad Request',{error=err:sub(1,512)}) end
+local result=json.parse(output)
+if type(result)~='table' then reply('500 Internal Server Error',{error='Invalid backend response'}) end
+reply('200 OK',result)

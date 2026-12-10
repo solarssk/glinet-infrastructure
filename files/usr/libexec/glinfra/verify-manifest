@@ -1,0 +1,29 @@
+#!/usr/bin/lua
+-- Called only after usign verification. Still reject malformed paths and package mixes.
+local dir,arch,ui=arg[1],arg[2],arg[3]
+local arches={aarch64_cortex_a53=false,aarch64_cortex_a53_neon_vfpv4=false,['aarch64_cortex-a53']=true,x86_64=true}
+assert(arches[arch] and (ui=='core' or ui=='native' or ui=='luci'),'Unsupported target')
+local expected={['glinet-infrastructure']='all',['glinet-infrastructure-mcp']=arch}
+if ui=='native' then expected['gl-sdk4-ui-glinfra']='all' elseif ui=='luci' then expected['luci-app-glinfra']='all' end
+local f=assert(io.open(dir..'/SHA256SUMS'));local found,version={},nil
+for line in f:lines() do
+ local hash,name=line:match('^([a-f0-9]+)  ([%w_.+%-]+%.ipk)$')
+ assert(hash and #hash==64,'Invalid manifest')
+ local pkg,v,a=name:match('^([%w%-]+)_([%d%.]+%-%d+)_([%w_%-]+)%.ipk$')
+ assert(pkg and v:match('^%d+%.%d+%.%d+%-%d+$'),'Invalid package version')
+ assert(not version or version==v,'Mixed release versions');version=v
+ local allowed=pkg=='glinet-infrastructure' or pkg=='glinet-infrastructure-mcp' or pkg=='gl-sdk4-ui-glinfra' or pkg=='luci-app-glinfra'
+ assert(allowed and (a=='all' or arches[a]),'Unknown package')
+ if expected[pkg]==a then
+  assert(not found[pkg],'Duplicate package')
+  local p=assert(io.open(dir..'/'..name));p:close()
+  -- Filename is strictly ASCII and cannot escape its directory or a shell quote.
+  local check=io.popen("sha256sum '"..dir:gsub("'","'\\''").."/"..name.."'")
+  local actual=check:read('*l');check:close()
+  assert(actual and actual:sub(1,64)==hash,'Package hash mismatch')
+  found[pkg]=name
+ end
+end
+f:close()
+local order={'glinet-infrastructure','glinet-infrastructure-mcp',ui=='native' and 'gl-sdk4-ui-glinfra' or ui=='luci' and 'luci-app-glinfra' or nil}
+for _,pkg in ipairs(order) do assert(found[pkg],'Missing '..pkg);print(found[pkg]) end

@@ -1,0 +1,2 @@
+# Development
+Read README.md and docs/compatibility.md. Never deploy to a router without a separate acceptance request. No keys, tokens, production addresses, raw inventories or private backups in Git. Keep backend independent of either UI. Every release must pass tests, package inspection and signed-manifest verification. Hardware acceptance and mocked tests are different evidence. Do not silently expand the architecture or firmware support matrix.

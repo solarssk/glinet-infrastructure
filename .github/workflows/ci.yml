@@ -1,0 +1,74 @@
+name: Build and verify
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: aarch64_cortex-a53
+            goarch: arm64
+            runner: ubuntu-24.04-arm
+          - arch: x86_64
+            goarch: amd64
+            runner: ubuntu-24.04
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+        with:
+          go-version: '1.26.1'
+          cache: false
+      - run: sudo apt-get update && sudo apt-get install -y lua5.1 shellcheck
+      - run: tools/build-fleet.sh '${{ matrix.goarch }}'
+      - run: python3 tools/build.py --arch '${{ matrix.arch }}' --fleet 'build/mcp-ssh-fleet-${{ matrix.goarch }}'
+      - run: tools/test.sh
+      - run: python3 tests/build-lifecycle.py '${{ matrix.arch }}' 'build/mcp-ssh-fleet-${{ matrix.goarch }}'
+      - run: tools/openwrt-test.sh '${{ matrix.arch }}'
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: ipks-${{ matrix.arch }}
+          path: dist/*.ipk
+          if-no-files-found: error
+  sdk4-contract:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - run: sudo apt-get update && sudo apt-get install -y squashfs-tools
+      - run: python3 tools/verify-sdk4.py
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [build, sdk4-contract]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: ipks-*
+          merge-multiple: true
+          path: dist
+      - name: Validate tag and sign release manifest
+        env:
+          RELEASE_SIGNING_KEY: ${{ secrets.RELEASE_SIGNING_KEY }}
+        run: |
+          test "$GITHUB_REF_NAME" = "v$(cat VERSION)"
+          tools/openwrt-image.sh x86_64
+          (cd dist && sha256sum *.ipk > SHA256SUMS)
+          umask 077
+          printf '%s\n' "$RELEASE_SIGNING_KEY" > build/release.key
+          trap 'rm -f build/release.key' EXIT
+          docker run --rm -v "$PWD:/work" glinfra-openwrt:x86_64 usign -S -s /work/build/release.key -m /work/dist/SHA256SUMS -x /work/dist/SHA256SUMS.sig
+          docker run --rm -v "$PWD:/work" glinfra-openwrt:x86_64 usign -V -p /work/keys/release.pub -m /work/dist/SHA256SUMS -x /work/dist/SHA256SUMS.sig
+      - name: Publish verified prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/*.ipk dist/SHA256SUMS dist/SHA256SUMS.sig --verify-tag --prerelease --title "$GITHUB_REF_NAME — experimental" --notes-file docs/release-notes.md

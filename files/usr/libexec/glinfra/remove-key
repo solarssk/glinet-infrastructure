@@ -1,0 +1,11 @@
+#!/bin/sh
+set -eu
+# Remove only the exact key that we added, preserving all other lines.
+if [ -s /etc/glinfra/public.key ] && [ -f /etc/dropbear/authorized_keys ]; then
+ KEY=$(cut -d ' ' -f 1,2 /etc/glinfra/public.key)
+ tmp=$(mktemp /etc/dropbear/.glinfra-keys.XXXXXX)
+ awk -v key="no-port-forwarding,no-agent-forwarding,no-pty $KEY glinfra-managed" '$0!=key' /etc/dropbear/authorized_keys > "$tmp"
+ chmod 600 "$tmp"
+ cat "$tmp" > /etc/dropbear/authorized_keys
+ rm -f "$tmp"
+fi

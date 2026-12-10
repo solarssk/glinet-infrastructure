@@ -1,0 +1,6 @@
+#!/usr/bin/lua
+local c,e=require('glinfra.config').load()
+if not c then io.stderr:write(e..'\n');os.exit(1) end
+if arg[1]=='validate' then print('valid')
+elseif c[arg[1]]~=nil then print(c[arg[1]])
+else os.exit(1) end

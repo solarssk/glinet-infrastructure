@@ -1,0 +1,3 @@
+#!/bin/sh
+[ -e /tmp/passthrough.process ] && exit 0
+/usr/libexec/glinfra/refresh-origin.sh reconcile || logger -t glinfra 'Origin refresh failed'

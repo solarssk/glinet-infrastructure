@@ -1,0 +1,7 @@
+#!/bin/sh
+set -eu
+umask 077
+case "${1:-status}" in
+ status|validate) exec /usr/libexec/glinfra/cli "$@" ;;
+ *) exec flock -x /var/lock/glinfra-config.lock /usr/libexec/glinfra/cli "$@" ;;
+esac

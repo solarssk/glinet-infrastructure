@@ -1,0 +1,79 @@
+#!/bin/sh
+set -eu
+umask 077
+usage() { echo 'Usage: glinfra-update download vX.Y.Z DIR | install DIR ARCH core|native|luci | rollback' >&2; exit 1; }
+BASE=/etc/glinfra
+exec 7>/var/lock/glinfra-update.lock
+flock -n 7 || { echo 'Another update is running' >&2; exit 1; }
+case "${1:-}" in
+ download)
+  tag=${2:-}; target=${3:-}
+  case "$tag" in v[0-9]*.[0-9]*.[0-9]*) ;; *) usage ;; esac
+  case "$tag" in *[!v0-9.]*) usage ;; esac
+  [ -n "$target" ] && [ ! -e "$target" ] || usage
+  mkdir -m 700 "$target"
+  url="https://github.com/solarssk/glinet-infrastructure/releases/download/$tag"
+  curl --fail --location --proto '=https' --proto-redir '=https' --tlsv1.2 -o "$target/SHA256SUMS" "$url/SHA256SUMS"
+  curl --fail --location --proto '=https' --proto-redir '=https' --tlsv1.2 -o "$target/SHA256SUMS.sig" "$url/SHA256SUMS.sig"
+  usign -V -p "$BASE/release.pub" -m "$target/SHA256SUMS" -x "$target/SHA256SUMS.sig"
+  # The manifest is trusted only after signature verification. Strict filename grammar.
+  while read -r hash file; do
+   case "$hash" in *[!a-f0-9]*) exit 1 ;; esac
+   [ "${#hash}" = 64 ]
+   case "$file" in glinet-infrastructure*.ipk|gl-sdk4-ui-glinfra_*.ipk|luci-app-glinfra_*.ipk) ;; *) exit 1 ;; esac
+   case "$file" in *[!a-zA-Z0-9_.+-]*) exit 1 ;; esac
+   curl --fail --location --proto '=https' --proto-redir '=https' --tlsv1.2 -o "$target/$file" "$url/$file"
+  done < "$target/SHA256SUMS"
+  (cd "$target" && sha256sum -c SHA256SUMS)
+  ;;
+ install)
+  dir=${2:-}; arch=${3:-}; ui=${4:-}
+  case "$arch" in aarch64_cortex-a53|x86_64) ;; *) usage ;; esac
+  case "$ui" in core|native|luci) ;; *) usage ;; esac
+  [ -d "$dir" ] || usage
+  dir=$(CDPATH='' cd -- "$dir" && pwd)
+  usign -V -p "$BASE/release.pub" -m "$dir/SHA256SUMS" -x "$dir/SHA256SUMS.sig"
+  # verify-manifest returns ONLY a strict allowlisted package set for this target.
+  list=$(/usr/libexec/glinfra/verify-manifest "$dir" "$arch" "$ui")
+  opkg print-architecture | awk -v a="$arch" '$2==a {ok=1} END {exit !ok}'
+  [ ! -x /sbin/fw4 ] || { echo 'fw4 unsupported' >&2; exit 1; }
+  mkdir -p "$BASE/rollback"
+  # Snapshot the previous *verified* release set. Initial direct opkg install has no cache.
+  rm -rf "$BASE/rollback/previous"
+  if [ -d "$BASE/rollback/current" ]; then mv "$BASE/rollback/current" "$BASE/rollback/previous"; fi
+  mkdir -p "$BASE/rollback/current"
+  cp -p /etc/config/glinfra "$BASE/rollback/current/config.before"
+  cp "$dir/SHA256SUMS" "$dir/SHA256SUMS.sig" "$BASE/rollback/current/"
+  set --
+  for file in $list; do cp "$dir/$file" "$BASE/rollback/current/";set -- "$@" "$dir/$file";done
+  printf '%s\n' "$arch" > "$BASE/rollback/current/architecture"
+  printf '%s\n' "$ui" > "$BASE/rollback/current/ui"
+  if ! opkg install "$@" || ! /etc/init.d/glinfra restart || ! /usr/libexec/glinfra/health; then
+   echo 'Update failed. Attempting previous verified package set.' >&2
+   flock -u 7
+   "$0" rollback || { echo 'Automatic rollback unavailable or failed; use documented recovery.' >&2; exit 1; }
+   rm -rf "$BASE/rollback/previous"
+   exit 1
+  fi
+  ;;
+ rollback)
+  dir="$BASE/rollback/previous"
+  [ -d "$dir" ] || { echo 'No previous verified release cached. See recovery instructions.' >&2; exit 1; }
+  usign -V -p "$BASE/release.pub" -m "$dir/SHA256SUMS" -x "$dir/SHA256SUMS.sig"
+  list=$(/usr/libexec/glinfra/verify-manifest "$dir" "$(cat "$dir/architecture")" "$(cat "$dir/ui")")
+  set --
+  for file in $list; do set -- "$@" "$dir/$file";done
+  cp -p /etc/config/glinfra "$BASE/rollback/config.rollback"
+  /etc/init.d/glinfra stop
+  opkg install --force-downgrade "$@"
+  # Configuration belongs to the release being rolled back FROM.
+  cp -p "$BASE/rollback/current/config.before" /etc/config/glinfra
+  /etc/init.d/glinfra restart
+  /usr/libexec/glinfra/health
+  mv "$BASE/rollback/current" "$BASE/rollback/swap"
+  mv "$BASE/rollback/previous" "$BASE/rollback/current"
+  mv "$BASE/rollback/swap" "$BASE/rollback/previous"
+  mv "$BASE/rollback/config.rollback" "$BASE/rollback/current/config.before"
+  ;;
+ *) usage ;;
+esac

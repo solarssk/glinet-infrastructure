@@ -1,0 +1,31 @@
+#!/bin/sh
+set -eu
+# shellcheck source=files/usr/libexec/glinfra/common.sh
+. /usr/libexec/glinfra/common.sh
+load_config
+[ "$enabled" = 1 ]
+ADDR=$(address); [ -n "$ADDR" ]
+case "${1:-}" in
+ metrics)
+  [ "$metrics_enabled" = 1 ]
+  exec /usr/bin/prometheus-node-exporter-lua --bind "$ADDR" --port "$metrics_port"
+  ;;
+ mcp)
+  [ "$mcp_enabled" = 1 ]
+  D=/etc/glinfra
+  [ -s "$D/token" ] && [ -s "$D/id_ecdsa.pem" ]
+  [ "$(stat -c %a "$D/token")" = 600 ]
+  [ "$(stat -c %a "$D/id_ecdsa.pem")" = 600 ]
+  export SSH_FLEET_TRANSPORT=http SSH_FLEET_ADDR="$ADDR:$mcp_port"
+  export SSH_FLEET_INVENTORY_PATH=/var/run/glinfra/inventory.yaml
+  export SSH_FLEET_KEY_PATH="$D/id_ecdsa.pem"
+  SSH_FLEET_AUTH_TOKEN="$(cat "$D/token")"
+  export SSH_FLEET_AUTH_TOKEN
+  [ "${#SSH_FLEET_AUTH_TOKEN}" -eq 64 ]
+  case "$SSH_FLEET_AUTH_TOKEN" in *[!0-9a-f]*) exit 1 ;; esac
+  export SSH_FLEET_PROBE_CONCURRENCY=1 SSH_FLEET_PROBE_MAX_HOSTS=1
+  export SSH_FLEET_CMD_TIMEOUT_SECONDS=30 SSH_FLEET_OUTPUT_CAP_BYTES=32768
+  exec /usr/bin/mcp-ssh-fleet
+  ;;
+ *) exit 1 ;;
+esac
