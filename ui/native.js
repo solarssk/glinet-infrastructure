@@ -24,7 +24,7 @@
       },
       action: function (a) {
         var self=this; self.busy=true; self.error=''; self.notice='';
-        self.request(a, a==='apply' ? self.config : undefined).then(function(){self.notice='Completed';return self.load();})
+        return self.request(a, a==='apply' ? self.config : undefined).then(function(){self.notice='Completed';return self.load();})
           .catch(function(e){self.error=e.message;}).then(function(){self.busy=false;});
       }
     },
