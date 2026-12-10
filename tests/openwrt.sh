@@ -61,8 +61,10 @@ uci commit glinfra
 [ "$(iptables -S INPUT | grep -c -- '-j GLINFRA_GUARD')" = 1 ]
 [ "$(ip6tables -S INPUT | grep -c -- '-j GLINFRA_GUARD')" = 1 ]
 A=$(ip -4 addr show dev eth0 | awk '/inet / {split($2,a,"/");print a[1];exit}')
-curl --fail "http://$A:9100/metrics" | grep glinet_modem_signal_query_success && exit 1
-curl --fail "http://$A:9100/metrics" | grep node_ >/dev/null
+# The disposable namespace deliberately exercises the exporter HTTP origin.
+curl --fail --proto '=http' --proto-default http "$A:9100/metrics" -o /tmp/glinfra-metrics
+if grep -q glinet_modem_signal_query_success /tmp/glinfra-metrics; then exit 1; fi
+grep -q node_ /tmp/glinfra-metrics
 # Transactional invalid apply must not change committed config.
 glinfra status | jsonfilter -e '@.config' | glinfra apply
 before=$(sha256sum /etc/config/glinfra)

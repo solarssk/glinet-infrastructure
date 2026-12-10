@@ -57,7 +57,7 @@ Requirements: Go 1.26.12, Python 3, Lua 5.1, Node.js, ShellCheck and Docker. Go 
 
 ```sh
 tools/build-fleet.sh arm64
-python3 tools/build.py --arch aarch64_cortex-a53 --fleet build/mcp-ssh-fleet-arm64
+python3 tools/build.py --arch aarch64_cortex-a53
 tools/test.sh
 tools/openwrt-test.sh aarch64_cortex-a53
 ```

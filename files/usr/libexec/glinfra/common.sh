@@ -1,6 +1,9 @@
 #!/bin/sh
 # shellcheck disable=SC2034
-get() { /usr/libexec/glinfra/config "$1"; }
+get() {
+ local option="$1"
+ /usr/libexec/glinfra/config "$option"
+}
 load_config() {
  /usr/libexec/glinfra/config validate >/dev/null || return 1
  enabled=$(get enabled); device=$(get device); management_ip=$(get management_ip)
