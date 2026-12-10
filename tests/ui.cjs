@@ -31,7 +31,7 @@ async function run() {
   assert.equal(view.children.filter(child => child.tag === 'section').length, 3);
 
   const sections = view.children.filter(child => child.tag === 'section');
-  const masterSwitch = sections[0].props[0].props[1].children[1];
+  const masterSwitch = sections[0].children[0].children[1].children[1];
   masterSwitch.props.on.change({target: {checked: true}});
   assert.equal(context.config.enabled, '1');
   assert.equal(context.status.config.enabled, '0');
