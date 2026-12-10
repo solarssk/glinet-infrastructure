@@ -14,7 +14,11 @@ opkg update
 version=$(cat /work/VERSION)-1
 opkg install /work/dist/glinet-infrastructure_${version}_all.ipk "/work/dist/glinet-infrastructure-mcp_${version}_${TEST_ARCH}.ipk" /work/dist/luci-app-glinfra_${version}_all.ipk
 LUA_PATH='/work/files/usr/lib/lua/?.lua;;' lua /work/tests/config.lua
+lua -e 'local c=require("luci.cbi");local m=c.load("glinfra");assert(m[1].title=="Infrastructure")'
 glinfra validate
+printf '{"action":"status"}' | REQUEST_METHOD=POST CONTENT_TYPE=application/json CONTENT_LENGTH=19 HTTP_X_GL_ADMIN_TOKEN=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa LUA_INIT=@/work/tests/mock-gl-session.lua lua /work/native/www/cgi-bin/glinfra > /tmp/cgi-response
+grep 'Status: 200 OK' /tmp/cgi-response
+grep '"mcp_enabled":"0"' /tmp/cgi-response
 glinfra status | grep '"mcp_enabled":"0"'
 printf '%s\n' 'existing-unrelated-key' >> /etc/dropbear/authorized_keys
 glinfra provision

@@ -55,6 +55,9 @@ case "${1:-}" in
   # verify-manifest returns ONLY a strict allowlisted package set for this target.
   list=$(/usr/libexec/glinfra/verify-manifest "$dir" "$arch" "$ui")
   opkg print-architecture | awk -v a="$arch" '$2==a {ok=1} END {exit !ok}'
+  [ -z "$(uci changes glinfra)" ] || { echo 'Commit or revert pending glinfra UCI changes first' >&2; exit 1; }
+  target_version=$(printf '%s\n' "$list" | head -n1 | sed 's/^glinet-infrastructure_\([0-9.]*-[0-9]*\)_all.ipk$/\1/')
+  opkg compare-versions "$target_version" '>=' "$(cat /usr/share/glinfra/version)" || { echo 'Use rollback for an explicit downgrade' >&2; exit 1; }
   [ ! -x /sbin/fw4 ] || { echo 'fw4 unsupported' >&2; exit 1; }
   mkdir -p "$BASE/rollback"
   # Snapshot the previous *verified* release set. Initial direct opkg install has no cache.
@@ -67,7 +70,7 @@ case "${1:-}" in
   for file in $list; do cp "$dir/$file" "$BASE/rollback/current/";set -- "$@" "$dir/$file";done
   printf '%s\n' "$arch" > "$BASE/rollback/current/architecture"
   printf '%s\n' "$ui" > "$BASE/rollback/current/ui"
-  if ! opkg install "$@" || ! /etc/init.d/glinfra restart || ! /usr/libexec/glinfra/health; then
+  if ! opkg install "$@" || [ "$(cat /usr/share/glinfra/version)" != "$target_version" ] || ! /etc/init.d/glinfra restart || ! /usr/libexec/glinfra/health; then
    echo 'Update failed. Attempting previous verified package set.' >&2
    rollback_release || { echo 'Automatic rollback unavailable or failed; use documented recovery.' >&2; exit 1; }
    rm -rf "$BASE/rollback/previous"
