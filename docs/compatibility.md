@@ -6,7 +6,7 @@ Compatibility has three separate dimensions: CPU/package ABI, OpenWrt backend, a
 |---|---|---|
 | `aarch64_cortex-a53` / Linux ARM64 | CI builds static Fleet and installs/tests IPKs in official OpenWrt 21.02.7 armvirt/64 rootfs | Pending |
 | `x86_64` / Linux AMD64 | CI builds static Fleet and installs/tests IPKs in official OpenWrt 21.02.7 x86/64 rootfs | Pending |
-| `aarch64_cortex-a53_neon-vfpv4` / Linux ARM64 | ARM64 CI with GL-X2000 package label and lifecycle tests | 0.1.0 install, native panel, metrics and rollback verified on GL-X2000 4.7.19 |
+| `aarch64_cortex-a53_neon-vfpv4` / Linux ARM64 | ARM64 CI with GL-X2000 package label and lifecycle tests | 0.1.0 install, native panel, metrics, configuration rollback and device snapshot restore verified on GL-X2000 4.7.19 |
 | Other ARM64 package ABIs, ARMv7, MIPS, RISC-V | Not published; updater rejects them | Unsupported |
 
 The backend is intentionally **fw3 / iptables only**. It requires IPv4 and IPv6 iptables support, comment/multiport/DNAT matches, procd, UCI, Lua 5.1, ubus and opkg. Enabling services fails if either guard cannot be installed. There is no IPv6 listener; IPv6 service ports are blocked. Existing firewall policy still decides which LAN clients can connect. No ACCEPT, route, FORWARD or vendor rule is added or removed.

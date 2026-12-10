@@ -25,7 +25,7 @@ glinfra-update download "$tag" "$download_dir" &&
 glinfra-update install "$download_dir" aarch64_cortex-a53_neon-vfpv4 native
 ```
 
-Use the published tag, an unused download directory and the architecture shown by opkg on your router. Choose `native` for the GL.iNet panel, `luci` for LuCI, or `core` for a router without either UI. The updater includes the matching MCP binary in each release set. Installing it does not enable SSH MCP. When both UIs are installed, verify and install the second UI IPK separately from the same signed manifest or remove the unused UI before upgrading.
+Use the published tag, an unused download directory and the architecture shown by opkg on your router. Choose `native` for the GL.iNet panel, `luci` for LuCI, or `core` for a router without either UI. The updater includes the matching MCP binary in each release set. Installing it does not enable SSH MCP. If both UIs are installed, remove the unused UI before upgrading or keep the signed assets for both versions. Install the second UI separately from the same signed release after verifying its manifest and package hash. If you later roll back, restore that UI separately as described below.
 
 If the router cannot reach GitHub, run `tools/fetch-release.sh v0.1.1 DIRECTORY` on a workstation with GitHub CLI. Copy the download directory to the router and run the same `glinfra-update install` command.
 
@@ -43,6 +43,8 @@ glinfra rollback-config
 ```
 
 The first command reinstalls the previous verified package set with explicit downgrade permission; the second restores only the previous configuration. Rollback re-verifies signatures/hashes. Cache directory: `/etc/glinfra/rollback`.
+
+Package rollback restores only the UI selected in the cached set. If you upgraded a second UI separately, verify its IPK against the signed manifest from the release you are rolling back to, then run `opkg install --force-downgrade /path/to/verified-ui.ipk` with that IPK. Confirm both installed UI versions match the restored backend.
 
 **Initial direct installation has no previous verified package cache.** The first updater run seeds `current`; only the next successful update has an automatic `previous` release. Keep your original verified assets off-device for recovery. Rollback does not restore changes made outside this package, and is not guaranteed after power loss, a full filesystem or a failed dependency migration.
 

@@ -66,7 +66,7 @@ scrape_configs:
 
 Check that the target is **UP**. Enable **Collect modem signals** only if you want cellular metrics and have a compatible modem.
 
-For SSH MCP, configure a client that supports Streamable HTTP and custom headers. The router endpoint is `http://router.lan:8000/mcp` by default. Set the `X-MCP-AUTH` header from the token stored on the router in `/etc/glinfra/token`. Keep that value in the client's secret store. For remote use, point the client at your authenticated HTTPS gateway and keep access to the HTTP origin restricted to the management network.
+For SSH MCP, configure a client that supports Streamable HTTP and custom headers. For example, use `http://router.lan:8000/mcp`, replacing `router.lan` with the router’s management address and `8000` with the configured MCP port. Set the `X-MCP-AUTH` header from the token stored on the router in `/etc/glinfra/token`. Keep that value in the client's secret store. For remote use, point the client at your authenticated HTTPS gateway and keep access to the HTTP origin restricted to the management network.
 
 ## Existing installations
 
