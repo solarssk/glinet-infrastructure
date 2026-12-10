@@ -26,7 +26,7 @@ An official MT3000 4.8.1 image was independently hashed and inspected for menu a
 
 Physical router install/configure/upgrade/rollback/uninstall; actual modem signals from this package; packet-level rejection from WAN and guest networks; changing LTE passthrough address on hardware; cold boot/reboot; live SDK4 login/logout/CSRF behavior; browser layout on router firmware. Production deployment requires a separate explicit acceptance request and a recovery path.
 
-Codecov measures JavaScript statements and branches in the native UI. Lua, shell, Python and router integration results are separate checks. The UI percentage does not represent their coverage.
+GitHub Actions measures JavaScript statements and branches in the native UI and sends the LCOV report to SonarQube. Lua, shell, Python and router integration results are separate checks. The UI percentage does not represent their coverage.
 
 The native view uses a stylesheet scoped to its own root element. It reads the
 SDK4 theme variables for cards, inputs, text, borders, and action colors. To

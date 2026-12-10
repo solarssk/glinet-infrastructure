@@ -41,6 +41,8 @@ Cache contains two release sets and can use tens of megabytes. Check free overla
 1. Update `VERSION`, changelog and release notes; run all tests on both supported targets.
 2. Push a version tag matching `VERSION`. The CI matrix builds Fleet from a pinned commit, produces deterministic IPKs and runs real opkg/procd tests.
 3. Only after both jobs pass, CI signs the combined manifest with the dedicated `RELEASE_SIGNING_KEY` secret and verifies that signature against `keys/release.pub`.
-4. CI publishes an experimental prerelease with packages, checksums and signature. Promoting it to stable requires actual hardware acceptance and an updated compatibility matrix.
+4. CI publishes a normal release with the verified IPKs, checksums and signature.
+
+Before tagging, maintainers can manually run **Build and verify** with the signing input enabled. Download the `signed-ipks` artifact for verification. A manual run cannot publish a release.
 
 Keep the signing private key outside Git, releases, images and packages. Key replacement is a reviewed trust-root rotation, not an ordinary unsigned update.
