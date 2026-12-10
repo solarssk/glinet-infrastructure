@@ -4,7 +4,7 @@ import argparse,gzip,hashlib,io,json,os,pathlib,shutil,tarfile
 ROOT=pathlib.Path(__file__).resolve().parents[1]
 VERSION=(ROOT/'VERSION').read_text().strip()+'-1'
 ARCHES={'aarch64_cortex-a53':'arm64','x86_64':'amd64'}
-DEPS='libc, lua, libuci-lua, libubus-lua, luci-lib-jsonc, iptables, ip6tables, iptables-mod-nat-extra, iptables-mod-extra, flock, ip-full, coreutils-stat, prometheus-node-exporter-lua, openssl-util, openssh-keygen, usign, curl, ca-bundle'
+DEPS='libc, procd, uci, ubus, lua, libuci-lua, libubus-lua, luci-lib-jsonc, iptables, ip6tables, iptables-mod-nat-extra, iptables-mod-extra, flock, ip-full, coreutils-stat, prometheus-node-exporter-lua, openssl-util, openssh-keygen, usign, curl, ca-bundle'
 def archive(files):
  b=io.BytesIO()
  with tarfile.open(fileobj=b,mode='w',format=tarfile.USTAR_FORMAT) as tar:
@@ -28,7 +28,6 @@ def package(name,arch,data,depends,scripts=None,conffiles=()):
 BACKEND_PRE=r'''#!/bin/sh
 [ -n "$IPKG_INSTROOT" ] && exit 0
 set -eu
-[ -z "$(uci changes firewall)" ] || { echo 'Commit or revert pending firewall edits before removal' >&2; exit 1; }
 [ ! -x /sbin/fw4 ] || { echo 'fw4 unsupported' >&2; exit 1; }
 [ -z "$(uci changes firewall)" ] || { echo 'Commit or revert pending firewall UCI changes first' >&2; exit 1; }
 '''
@@ -62,7 +61,6 @@ fi
 NATIVE_PRE=r'''#!/bin/sh
 [ -n "$IPKG_INSTROOT" ] && exit 0
 set -eu
-[ -z "$(uci changes firewall)" ] || { echo 'Commit or revert pending firewall edits before removal' >&2; exit 1; }
 [ -d /usr/share/oui/menu.d ] && [ -d /www/views ] || exit 1
 ubus -v list gl-session 2>/dev/null | grep -q session || exit 1
 '''
