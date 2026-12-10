@@ -109,14 +109,16 @@ module.exports = (function () {
               h('p', 'MCP can run commands as root. The router uses HTTP and trusts the SSH host key on first use for each process. Use a trusted management LAN and an authenticated HTTPS gateway.'),
               field('mcp_ack_root', 'Allow root command execution', 'checkbox')
             ]),
-            h('div', {class: 'gi-actions gi-footer'}, [
-              h('p', this.status.credentials_ready ? 'MCP token exists' : 'MCP token has not been created'),
+            h('div', {class: 'gi-credentials'}, [
+              h('div', {class: 'gi-credentials-copy'}, [
+                h('p', this.status.credentials_ready ? 'MCP token exists' : 'MCP token has not been created'),
+                h('p', {class: 'gi-muted gi-credentials-help'}, [
+                  'This creates any missing credentials. MCP clients use the token in ',
+                  h('code', '/etc/glinfra/token'),
+                  ' to authenticate. SSH MCP uses a dedicated key to connect to the router as root. This action does not enable SSH MCP.'
+                ])
+              ]),
               button('provision', 'Set up credentials')
-            ]),
-            h('p', {class: 'gi-muted gi-credentials-help'}, [
-              'This creates any missing credentials. MCP clients use the token in ',
-              h('code', '/etc/glinfra/token'),
-              ' to authenticate. SSH MCP uses a dedicated key to connect to the router as root. This action does not enable SSH MCP.'
             ])
           ]),
           h('footer', {class: 'gi-actions gi-footer'}, [
