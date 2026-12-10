@@ -24,7 +24,7 @@ module.exports = (function () {
         this.error = '';
         try {
           this.status = await this.request('status');
-          this.config = this.status.config;
+          this.config = {...this.status.config};
         } catch (error) {
           this.error = error.message;
         }
@@ -54,30 +54,80 @@ module.exports = (function () {
           }
           this.config[key] = value;
         };
-        return h('label', {style: {display: 'block', margin: '16px 0'}}, [
-          h('span', {style: {display: 'inline-block', minWidth: '240px'}}, label),
+        return h('label', {class: checkbox ? 'gi-switch' : ['gi-field', {'gi-port': type === 'number'}]}, [
+          h('span', label),
           h('input', {
-            attrs: {type, disabled: this.busy},
+            attrs: {type, disabled: this.busy, max: type === 'number' ? 65535 : undefined},
             domProps: checkbox ? {checked: this.config[key] === '1'} : {value: this.config[key]},
-            on: {change}
+            on: checkbox ? {change} : {input: change}
           })
         ]);
       };
-      const children=[h('h2','Infrastructure'),h('p','LAN management, cellular metrics and SSH MCP. Settings are shared with LuCI and UCI.')];
-      if(this.error) children.push(h('p',{attrs:{role:'alert'},style:{color:'#b00020'}},this.error));
-      if(this.notice) children.push(h('p',{attrs:{role:'status'}},this.notice));
-      if(this.config) {
-        children.push(h('p','Version '+this.status.version+' · Modem '+(this.status.modem_available?'available':'unavailable')+' · Passthrough '+(this.status.passthrough?'detected':'off')),
-          field('enabled','Enable services','checkbox'),field('device','Management LAN device'),field('management_ip','Logical management IPv4 (optional)'),
-          field('metrics_enabled','Enable Prometheus','checkbox'),field('metrics_port','Metrics TCP port','number'),field('radio_enabled','Enable modem signal collector','checkbox'),
-          field('mcp_enabled','Enable SSH MCP','checkbox'),field('mcp_port','MCP TCP port','number'),field('ssh_port','Local SSH TCP port','number'),
-          h('p','SSH MCP grants root command execution on this router. HTTP origin traffic is unencrypted; use a trusted management LAN and an authenticated HTTPS gateway. The upstream SSH client uses in-memory TOFU.'),
-          field('mcp_ack_root','I accept root command execution','checkbox'),
-          h('p','Credentials: '+(this.status.credentials_ready?'provisioned':'not provisioned')+'. Provisioning adds one dedicated restricted SSH key. Read the MCP token locally from /etc/glinfra/token; the panel does not display it.'));
-        ['apply','provision','rollback-config'].forEach((a) => {children.push(h('button',{attrs:{disabled:this.busy},style:{margin:'12px 12px 0 0'},on:{click:() => this.action(a)}},{apply:'Apply',provision:'Provision MCP credentials','rollback-config':'Restore previous configuration'}[a]));});
+      const card = (title, description, control, content = []) => h('section', {class: 'gi-card'}, [
+        h('div', {class: 'gi-card-head'}, [
+          h('div', [h('h3', title), h('p', {class: 'gi-muted'}, description)]),
+          control
+        ]),
+        ...content
+      ]);
+      const button = (action, label, primary = false) => h('gl-button', {
+        class: 'gi-button',
+        attrs: {type: primary ? 'primary' : 'default', disabled: this.busy},
+        on: {click: () => this.action(action)}
+      }, label);
+      const children = [
+        h('link', {attrs: {rel: 'stylesheet', href: '/views/glinfra.css'}}),
+        h('gl-title', {attrs: {title: 'Infrastructure'}})
+      ];
+      if (this.error) children.push(h('p', {class: 'gi-note gi-error', attrs: {role: 'alert'}}, this.error));
+      if (this.config && this.status) {
+        const enabled = this.status.config.enabled === '1';
+        children.push(h('div', {class: 'gi-surface'}, [h('div', {class: 'gi-main'}, [
+          h('div', {class: 'gi-status'}, [
+            h('span', {class: ['gi-chip', {'gi-chip-active': enabled}]}, enabled ? 'Services enabled' : 'Services disabled'),
+            h('span', {class: 'gi-chip'}, this.status.modem_available ? 'Modem available' : 'No modem detected'),
+            h('span', {class: 'gi-chip'}, this.status.passthrough ? 'Passthrough detected' : 'Passthrough off'),
+            h('span', {class: 'gi-chip'}, 'v' + this.status.version)
+          ]),
+          card('Management LAN', 'Select the interface and management address.', field('enabled', 'Enable services', 'checkbox'), [
+            h('div', {class: 'gi-grid'}, [
+              field('device', 'LAN device'), field('management_ip', 'Logical IPv4 (optional)')
+            ])
+          ]),
+          card('Prometheus', 'Expose router metrics on the management LAN.', field('metrics_enabled', 'Enable Prometheus', 'checkbox'), [
+            h('div', {class: 'gi-grid'}, [
+              field('metrics_port', 'Metrics port', 'number'), field('radio_enabled', 'Collect modem signals', 'checkbox')
+            ])
+          ]),
+          card('SSH MCP', 'Manage the router over an authenticated MCP connection.', field('mcp_enabled', 'Enable SSH MCP', 'checkbox'), [
+            h('div', {class: 'gi-grid'}, [
+              field('mcp_port', 'MCP port', 'number'), field('ssh_port', 'Local SSH port', 'number')
+            ]),
+            h('div', {class: 'gi-note gi-warning'}, [
+              h('p', 'MCP can run commands as root. The router uses HTTP and trusts the SSH host key on first use for each process. Use a trusted management LAN and an authenticated HTTPS gateway.'),
+              field('mcp_ack_root', 'Allow root command execution', 'checkbox')
+            ]),
+            h('div', {class: 'gi-actions gi-footer'}, [
+              h('div', [
+                h('p', this.status.credentials_ready ? 'Credentials provisioned' : 'Credentials not provisioned'),
+                h('p', {class: 'gi-muted'}, 'Token file: /etc/glinfra/token')
+              ]),
+              button('provision', 'Provision credentials')
+            ])
+          ]),
+          h('footer', {class: 'gi-actions gi-footer'}, [
+            h('a', {attrs: {href: '/cgi-bin/luci/admin/services/glinfra'}}, 'Open LuCI'),
+            h('div', {class: 'gi-actions'}, [
+              h('span', {attrs: {role: 'status'}}, this.notice),
+              button('rollback-config', 'Restore previous'),
+              button('apply', this.busy ? 'Working…' : 'Apply settings', true)
+            ])
+          ])
+        ])]));
+      } else if (!this.error) {
+        children.push(h('p', {class: 'gi-muted', attrs: {role: 'status'}}, 'Loading settings…'));
       }
-      children.push(h('p',[h('a',{attrs:{href:'/cgi-bin/luci/admin/services/glinfra'}},'Open LuCI fallback')]));
-      return h('div',{style:{padding:'24px',maxWidth:'850px'}},children);
+      return h('div', {class: 'glinfra'}, children);
     }
   };
-}())
+}());
