@@ -1,1 +1,1 @@
-Experimental fw3/iptables release. The native Infrastructure page now uses the GL.iNet SDK4 theme variables for cards, inputs, toggles, action buttons and status. The backend and package architecture support are unchanged. Verify the signed manifest before installing.
+The Infrastructure panel uses native SDK4 title and action components, a compact settings column, and narrower port controls. This release fixes the Apply label contrast seen on GL-X2000 and keeps configuration behavior unchanged.

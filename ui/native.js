@@ -54,7 +54,7 @@ module.exports = (function () {
           }
           this.config[key] = value;
         };
-        return h('label', {class: checkbox ? 'gi-switch' : 'gi-field'}, [
+        return h('label', {class: checkbox ? 'gi-switch' : ['gi-field', {'gi-port': type === 'number'}]}, [
           h('span', label),
           h('input', {
             attrs: {type, disabled: this.busy, max: type === 'number' ? 65535 : undefined},
@@ -70,14 +70,14 @@ module.exports = (function () {
         ]),
         ...content
       ]);
-      const button = (action, label, primary = false) => h('button', {
-        class: ['gi-button', {'gi-primary': primary}],
-        attrs: {type: 'button', disabled: this.busy},
+      const button = (action, label, primary = false) => h('gl-button', {
+        class: 'gi-button',
+        attrs: {type: primary ? 'primary' : 'default', disabled: this.busy},
         on: {click: () => this.action(action)}
       }, label);
       const children = [
         h('link', {attrs: {rel: 'stylesheet', href: '/views/glinfra.css'}}),
-        h('header', {class: 'gi-header'}, [h('h2', 'Infrastructure')])
+        h('gl-title', {attrs: {title: 'Infrastructure'}})
       ];
       if (this.error) children.push(h('p', {class: 'gi-note gi-error', attrs: {role: 'alert'}}, this.error));
       if (this.config && this.status) {
@@ -110,7 +110,7 @@ module.exports = (function () {
             h('div', {class: 'gi-actions gi-footer'}, [
               h('div', [
                 h('p', this.status.credentials_ready ? 'Credentials provisioned' : 'Credentials not provisioned'),
-                h('p', {class: 'gi-muted'}, 'The token is stored on the router at /etc/glinfra/token.')
+                h('p', {class: 'gi-muted'}, 'Token file: /etc/glinfra/token')
               ]),
               button('provision', 'Provision credentials')
             ])

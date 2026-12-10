@@ -1,6 +1,7 @@
 .glinfra {
-  max-width: 930px;
-  padding: clamp(16px, 3vw, 36px);
+  width: 100%;
+  max-width: 675px;
+  padding: 20px 0;
   color: var(--text-regular, #303346);
   font-size: 14px;
   line-height: 1.5;
@@ -11,7 +12,7 @@
 .glinfra h2 { font-size: 25px; }
 .glinfra h3 { font-size: 16px; }
 .glinfra .gi-muted { color: var(--text-weak, #626676); }
-.glinfra .gi-header, .glinfra .gi-card-head, .glinfra .gi-actions {
+.glinfra .gi-card-head, .glinfra .gi-actions {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -30,20 +31,21 @@
 .glinfra .gi-card {
   background: var(--background-card, #fff);
   border: 1px solid var(--divider, #e1e2ea);
-  border-radius: 8px;
-  padding: 18px 20px;
+  border-radius: 5px;
+  padding: 14px 20px;
   margin-bottom: 12px;
 }
 .glinfra .gi-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  grid-template-columns: 1fr;
   gap: 12px 18px;
   margin-top: 12px;
 }
-.glinfra .gi-field { display: grid; gap: 5px; font-weight: 500; }
+.glinfra .gi-field { display: grid; grid-template-columns: minmax(0, 180px) minmax(0, 240px); align-items: center; gap: 8px 12px; }
+.glinfra .gi-grid > .gi-switch { justify-self: start; }
 .glinfra .gi-field input {
   width: 100%;
-  min-height: 38px;
+  min-height: 36px;
   border: 1px solid var(--border, #b9becb);
   border-radius: 5px;
   background: var(--background-controller, #fff);
@@ -51,6 +53,7 @@
   padding: 8px 10px;
   font: inherit;
 }
+.glinfra .gi-port input { max-width: 124px; }
 .glinfra .gi-switch { display: inline-flex; gap: 8px; align-items: center; min-height: 32px; cursor: pointer; }
 .glinfra .gi-switch input {
   appearance: none;
@@ -78,22 +81,11 @@
 .glinfra .gi-error { margin-bottom: 12px; background: var(--error-background, #fce8e7); color: var(--error, #ad2424); }
 .glinfra .gi-actions { justify-content: flex-end; margin-top: 10px; }
 .glinfra .gi-footer { justify-content: space-between; }
-.glinfra .gi-button {
-  min-height: 38px;
-  padding: 7px 14px;
-  border-radius: 5px;
-  border: 1px solid var(--border, #b9becb);
-  background: var(--background-controller, #fff);
-  color: var(--text-regular, #303346);
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-}
-.glinfra .gi-primary { background: var(--primary, #2464bf); color: var(--text-button, #fff); border-color: transparent; }
-.glinfra .gi-primary:hover:not(:disabled) { background: var(--primary-hover, #164f9f); }
+.glinfra .gi-button { min-width: 124px; min-height: 36px; }
 .glinfra :focus-visible { outline: 2px solid var(--primary, #2464bf); outline-offset: 3px; }
 .glinfra :disabled { opacity: .6; cursor: not-allowed; }
 @media (max-width: 520px) {
   .glinfra .gi-card { padding: 14px; }
+  .glinfra .gi-field { grid-template-columns: minmax(0, 1fr); }
   .glinfra .gi-footer { align-items: flex-start; flex-direction: column; }
 }
