@@ -7,7 +7,7 @@ mkdir -p /var/lock /var/run
 sleep 1
 /sbin/procd &
 sleep 1
-sed -i s,http:,https:,g /etc/opkg/distfeeds.conf
+sed -i -e s,http:,https:,g -e s,downloads.openwrt.org,archive.openwrt.org,g /etc/opkg/distfeeds.conf
 mkdir -p "/work/build/opkg-cache-$TEST_ARCH"
 opkg() { command opkg --cache "/work/build/opkg-cache-$TEST_ARCH" "$@"; }
 opkg update

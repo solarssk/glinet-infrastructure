@@ -6,6 +6,8 @@ case "${1:-}" in
  *) exit 1 ;;
 esac
 mkdir -p build
-if [ ! -f "build/$file" ]; then curl --fail --location --proto '=https' -o "build/$file" "https://downloads.openwrt.org/releases/21.02.7/targets/$target/$file";fi
+if [ ! -f "build/$file" ]; then
+ curl --fail --location --retry 4 --retry-delay 3 --connect-timeout 20 --max-time 120 --proto '=https' -o "build/$file" "https://archive.openwrt.org/releases/21.02.7/targets/$target/$file"
+fi
 printf '%s  %s\n' "$hash" "build/$file" | sha256sum -c -
 docker import "build/$file" "glinfra-openwrt:$1" >/dev/null
