@@ -8,7 +8,7 @@ Expose Prometheus metrics from your router, including cellular signal metrics on
 
 ## Get started
 
-**The first public release, 0.1.0, is in preparation.** Check [Releases](https://github.com/solarssk/glinet-mcp-metrics/releases) for signed IPKs and the [compatibility matrix](docs/compatibility.md) for tested firmware. The package requires OpenWrt with opkg and fw3/iptables.
+Check [GitHub Releases](https://github.com/solarssk/glinet-mcp-metrics/releases) for signed IPKs and the [compatibility matrix](docs/compatibility.md) for tested firmware. The package requires OpenWrt with opkg and fw3/iptables.
 
 1. SSH to your router and run `opkg print-architecture`. Check the package target and firmware against the compatibility matrix.
 2. On your computer, download the release assets and verify the signed manifest. Copy the core IPK and the packages you want to the router.
