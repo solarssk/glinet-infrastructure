@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.3 — 2026-12-10
+
+Generate Ed25519 credentials through OpenSSL so MCP does not require the OpenSSH keygen package on GL-X2000 firmware.
+
 ## 0.1.2 — 2026-12-10
 
 Add the GL-X2000 package architecture, update the Go toolchain and SSH cryptography dependencies, and add repository quality checks. Physical router acceptance is pending.

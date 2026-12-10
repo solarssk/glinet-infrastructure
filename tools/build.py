@@ -4,7 +4,7 @@ import argparse,gzip,hashlib,io,json,os,pathlib,shutil,tarfile
 ROOT=pathlib.Path(__file__).resolve().parents[1]
 VERSION=(ROOT/'VERSION').read_text().strip()+'-1'
 ARCHES={'aarch64_cortex-a53':'arm64','aarch64_cortex-a53_neon-vfpv4':'arm64','x86_64':'amd64'}
-DEPS='libc, procd, uci, ubus, lua, libuci-lua, libubus-lua, luci-lib-jsonc, iptables, ip6tables, iptables-mod-nat-extra, iptables-mod-extra, flock, ip-full, coreutils-stat, prometheus-node-exporter-lua, openssl-util, openssh-keygen, usign, curl, ca-bundle'
+DEPS='libc, procd, uci, ubus, lua, libuci-lua, libubus-lua, luci-lib-jsonc, iptables, ip6tables, iptables-mod-nat-extra, iptables-mod-extra, flock, ip-full, coreutils-stat, prometheus-node-exporter-lua, openssl-util, usign, curl, ca-bundle'
 def archive(files):
  b=io.BytesIO()
  with tarfile.open(fileobj=b,mode='w',format=tarfile.USTAR_FORMAT) as tar:
