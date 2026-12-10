@@ -54,7 +54,7 @@ module.exports = (function () {
           }
           this.config[key] = value;
         };
-        return h('label', {class: checkbox ? 'gi-switch' : ['gi-field', {'gi-port': type === 'number'}]}, [
+        return h('label', {class: checkbox ? 'gi-switch' : 'gi-field'}, [
           h('span', label),
           h('input', {
             attrs: {type, disabled: this.busy, max: type === 'number' ? 65535 : undefined},

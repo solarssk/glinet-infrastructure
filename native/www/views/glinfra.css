@@ -40,17 +40,18 @@
   background: var(--background-subtitle, #f1f1f6);
   border-bottom: 1px solid var(--divider, #e1e2ea);
 }
-.glinfra .gi-card-body { max-width: 675px; padding: 16px 20px 20px; }
+.glinfra .gi-card-body { padding: 16px 20px 20px; }
 .glinfra .gi-grid {
   display: grid;
-  grid-template-columns: 1fr;
-  gap: 12px 18px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
   margin-top: 12px;
 }
-.glinfra .gi-field { display: grid; grid-template-columns: minmax(0, 180px) minmax(0, 240px); align-items: center; gap: 8px 12px; }
-.glinfra .gi-grid > .gi-switch { justify-self: start; }
+.glinfra .gi-field { display: grid; grid-template-columns: minmax(0, 180px) minmax(0, 1fr); align-items: center; gap: 8px 12px; }
+.glinfra .gi-grid > .gi-switch { justify-content: space-between; }
 .glinfra .gi-field input {
   width: 100%;
+  min-width: 0;
   min-height: 36px;
   border: 1px solid var(--border, #b9becb);
   border-radius: 5px;
@@ -59,7 +60,6 @@
   padding: 8px 10px;
   font: inherit;
 }
-.glinfra .gi-port input { max-width: 124px; }
 .glinfra .gi-switch { display: inline-flex; gap: 8px; align-items: center; min-height: 32px; cursor: pointer; }
 .glinfra .gi-switch input {
   appearance: none;
