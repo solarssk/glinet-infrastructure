@@ -1,4 +1,5 @@
 #!/bin/sh
+# shellcheck shell=ash
 # shellcheck disable=SC2034
 get() {
  local option="$1"
