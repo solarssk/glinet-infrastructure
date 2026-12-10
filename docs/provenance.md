@@ -16,3 +16,5 @@ No tokens, SSH keys, device fingerprints, location IPs, cloud resource IDs, tunn
 SSH Fleet: [inhuman/mcp-ssh-fleet](https://github.com/inhuman/mcp-ssh-fleet/tree/f4263162416d5ae5d1af543433c0b7e12fd1b283), MIT. Its license and vendored dependency notices accompany the binary package.
 
 The native extension mechanism was researched in [gl-sdk4-plugin-kit](https://github.com/go-wombat/gl-sdk4-plugin-kit/tree/570ac6596c12a507b41969002acf455e2206c271), [SSH key management](https://github.com/DigitalCyberSoft/glinet-sshkeymanagement/tree/5176aac9b7c8a05f5af89ed843c34c100383c9ce) and the official MT3000 firmware. The implementation uses its own small Vue render component and Lua CGI; no third-party JS SDK or injector is bundled and vendor assets are not redistributed.
+
+The build applies [a pinned Go dependency patch](../patches/fleet-dependencies.patch) to the upstream manifest, verifies modules against go.sum and regenerates the vendor tree before compiling.

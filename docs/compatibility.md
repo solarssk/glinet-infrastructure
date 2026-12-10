@@ -6,11 +6,20 @@ Compatibility has three separate dimensions: CPU/package ABI, OpenWrt backend, a
 |---|---|---|
 | `aarch64_cortex-a53` / Linux ARM64 | CI builds static Fleet and installs/tests IPKs in official OpenWrt 21.02.7 armvirt/64 rootfs | Pending |
 | `x86_64` / Linux AMD64 | CI builds static Fleet and installs/tests IPKs in official OpenWrt 21.02.7 x86/64 rootfs | Pending |
+| `aarch64_cortex-a53_neon-vfpv4` / Linux ARM64 | Container package-label and lifecycle test | Pending on GL-X2000 |
 | Other ARM64 package ABIs, ARMv7, MIPS, RISC-V | Not published; updater rejects them | Unsupported |
 
 The backend is intentionally **fw3 / iptables only**. It requires IPv4 and IPv6 iptables support, comment/multiport/DNAT matches, procd, UCI, Lua 5.1, ubus and opkg. Enabling services fails if either guard cannot be installed. There is no IPv6 listener; IPv6 service ports are blocked. Existing firewall policy still decides which LAN clients can connect. No ACCEPT, route, FORWARD or vendor rule is added or removed.
 
 The source scripts were previously accepted on a GL-X2000 running vendor 4.7.19 / OpenWrt 19.07-SNAPSHOT/QSDK. That is provenance for the original scripts, **not acceptance of these new packages**. The production router has not been changed. Exact GL-X2000 opkg ABI, feed dependency availability, generated key compatibility and all package lifecycle operations still need a lab-device check.
+
+A read-only check on a GL-X2000 found the `aarch64_cortex-a53_neon-vfpv4`
+package label. Version 0.1.1 cannot install its MCP package on that router.
+The build matrix now includes the observed label. Its integration job uses an
+ARM64 OpenWrt 21.02.7 container with that label added to opkg. This checks
+package selection and lifecycle. GL-X2000 firmware 4.7.19 uses a different
+OpenWrt base, so dependencies, native panel and passthrough still need a
+hardware test. The router exposed the OUI directories and `gl-session.session`.
 
 ## Native Applications page
 

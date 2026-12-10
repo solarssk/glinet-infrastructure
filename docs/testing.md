@@ -4,7 +4,7 @@ Date: 2026-12-10. No production-router changes were made.
 
 ## Local checks
 
-- ARM64 and AMD64 SSH Fleet binaries built from the pinned v0.1.3 commit using Go 1.26.1 with CGO disabled and vendored dependencies.
+- ARM64 and AMD64 SSH Fleet binaries built from the pinned v0.1.3 commit using Go 1.26.12 with CGO disabled and vendored dependencies.
 - 30 configuration cases: safe defaults, acknowledgement requirement, boolean/type checks, invalid/duplicate ports, device/IPv4 validation and command-expression rejection.
 - Native view evaluated as the SDK4 component loader expects; render tree and explicit-header POST transport checked in Node.
 - The native CGI status request also runs against the real backend in OpenWrt with only the GL session lookup substituted; the LuCI CBI model is loaded by the real LuCI library. Native CGI authorization cases cover absent/malformed/cookie-only credentials, expired session, non-root session, wrong method, content type, size and unsupported action. ubus is stubbed for these tests; this is not a real firmware login/logout test.
@@ -25,3 +25,5 @@ An official MT3000 4.8.1 image was independently hashed and inspected for menu a
 ## Not yet accepted
 
 Physical router install/configure/upgrade/rollback/uninstall; actual modem signals from this package; packet-level rejection from WAN and guest networks; changing LTE passthrough address on hardware; cold boot/reboot; live SDK4 login/logout/CSRF behavior; browser layout on router firmware. Production deployment requires a separate explicit acceptance request and a recovery path.
+
+Codecov measures JavaScript statements and branches in the native UI. Lua, shell, Python and router integration results are separate checks. The UI percentage does not represent their coverage.

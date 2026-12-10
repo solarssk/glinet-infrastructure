@@ -1,0 +1,37 @@
+name: Coverage
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: coverage-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  native-coverage:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Measure native UI coverage
+        run: |
+          node --test --experimental-test-coverage --test-coverage-include='**/ui/native.js' --test-reporter=lcov tests/ui.cjs > native.lcov
+          grep -Fx 'SF:ui/native.js' native.lcov
+          grep -Fx 'end_of_record' native.lcov
+      - name: Upload coverage to Codecov
+        if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+        uses: codecov/codecov-action@0fb7174895f61a3b6b78fc075e0cd60383518dac
+        with:
+          use_oidc: true
+          files: native.lcov
+          disable_search: true
+          flags: native-ui
+          fail_ci_if_error: true

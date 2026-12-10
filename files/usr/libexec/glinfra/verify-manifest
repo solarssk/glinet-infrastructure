@@ -1,7 +1,7 @@
 #!/usr/bin/lua
 -- Called only after usign verification. Still reject malformed paths and package mixes.
 local dir,arch,ui=arg[1],arg[2],arg[3]
-local arches={aarch64_cortex_a53=false,aarch64_cortex_a53_neon_vfpv4=false,['aarch64_cortex-a53']=true,x86_64=true}
+local arches={['aarch64_cortex-a53_neon-vfpv4']=true,['aarch64_cortex-a53']=true,x86_64=true}
 assert(arches[arch] and (ui=='core' or ui=='native' or ui=='luci'),'Unsupported target')
 local expected={['glinet-infrastructure']='all',['glinet-infrastructure-mcp']=arch}
 if ui=='native' then expected['gl-sdk4-ui-glinfra']='all' elseif ui=='luci' then expected['luci-app-glinfra']='all' end

@@ -10,6 +10,9 @@ sleep 1
 sed -i -e s,http:,https:,g -e s,downloads.openwrt.org,archive.openwrt.org,g /etc/opkg/distfeeds.conf
 mkdir -p "/work/build/opkg-cache-$TEST_ARCH"
 opkg() { command opkg --cache "/work/build/opkg-cache-$TEST_ARCH" "$@"; }
+if [ "$TEST_ARCH" = aarch64_cortex-a53_neon-vfpv4 ]; then
+ printf 'arch all 1\narch noarch 1\narch aarch64_cortex-a53 10\narch %s 200\n' "$TEST_ARCH" > /etc/opkg/glinfra-test-arch.conf
+fi
 opkg update
 version=$(cat /work/VERSION)-1
 opkg install /work/dist/glinet-infrastructure_${version}_all.ipk "/work/dist/glinet-infrastructure-mcp_${version}_${TEST_ARCH}.ipk" /work/dist/luci-app-glinfra_${version}_all.ipk

@@ -7,6 +7,9 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
 jobs:
   build:
     strategy:
@@ -16,15 +19,20 @@ jobs:
           - arch: aarch64_cortex-a53
             goarch: arm64
             runner: ubuntu-24.04-arm
+          - arch: aarch64_cortex-a53_neon-vfpv4
+            goarch: arm64
+            runner: ubuntu-24.04-arm
           - arch: x86_64
             goarch: amd64
             runner: ubuntu-24.04
     runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
         with:
-          go-version: '1.26.1'
+          go-version: '1.26.12'
           cache: false
       - run: sudo apt-get update && sudo apt-get install -y lua5.1 shellcheck
       - run: tools/build-fleet.sh '${{ matrix.goarch }}'
@@ -46,6 +54,8 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
       - run: sudo apt-get update && sudo apt-get install -y squashfs-tools
       - run: python3 tools/verify-sdk4.py
   release:
@@ -56,6 +66,8 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
           pattern: ipks-*
@@ -67,7 +79,7 @@ jobs:
         run: |
           test "$GITHUB_REF_NAME" = "v$(cat VERSION)"
           tools/openwrt-image.sh x86_64
-          (cd dist && sha256sum *.ipk > SHA256SUMS)
+          (cd dist && sha256sum -- *.ipk > SHA256SUMS)
           umask 077
           printf '%s\n' "$RELEASE_SIGNING_KEY" > build/release.key
           trap 'rm -f build/release.key' EXIT

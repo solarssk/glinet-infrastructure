@@ -47,7 +47,7 @@ case "${1:-}" in
   ;;
  install)
   dir=${2:-}; arch=${3:-}; ui=${4:-}
-  case "$arch" in aarch64_cortex-a53|x86_64) ;; *) usage ;; esac
+  case "$arch" in aarch64_cortex-a53|aarch64_cortex-a53_neon-vfpv4|x86_64) ;; *) usage ;; esac
   case "$ui" in core|native|luci) ;; *) usage ;; esac
   [ -d "$dir" ] || usage
   dir=$(CDPATH='' cd -- "$dir" && pwd)
