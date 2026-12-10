@@ -19,11 +19,11 @@ glinfra provision
 glinfra provision
 [ "$(grep -c glinfra-managed /etc/dropbear/authorized_keys)" = 1 ]
 [ "$(stat -c %a /etc/glinfra/token)" = 600 ]
-[ "$(stat -c %a /etc/glinfra/id_ecdsa.pem)" = 600 ]
+[ "$(stat -c %a /etc/glinfra/id_ed25519)" = 600 ]
 # Local-only credentials in a disposable namespace. Exercise real Fleet protocol auth.
 mkdir -p /var/run/glinfra
 printf 'hosts:\n  - name: router\n    addr: 127.0.0.1\n    user: root\n    port: 22\n    tags: [router]\n' > /var/run/glinfra/inventory.yaml
-SSH_FLEET_TRANSPORT=http SSH_FLEET_ADDR=127.0.0.1:18000 SSH_FLEET_INVENTORY_PATH=/var/run/glinfra/inventory.yaml SSH_FLEET_KEY_PATH=/etc/glinfra/id_ecdsa.pem SSH_FLEET_AUTH_TOKEN=test-lab-token /usr/bin/mcp-ssh-fleet >/tmp/fleet.log 2>&1 &
+SSH_FLEET_TRANSPORT=http SSH_FLEET_ADDR=127.0.0.1:18000 SSH_FLEET_INVENTORY_PATH=/var/run/glinfra/inventory.yaml SSH_FLEET_KEY_PATH=/etc/glinfra/id_ed25519 SSH_FLEET_AUTH_TOKEN=test-lab-token /usr/bin/mcp-ssh-fleet >/tmp/fleet.log 2>&1 &
 fleet_pid=$!
 sleep 2
 [ "$(curl -s -o /tmp/auth-response -w '%{http_code}' http://127.0.0.1:18000/mcp)" = 401 ]
@@ -32,7 +32,8 @@ code=$(curl -s -D /tmp/mcp-headers -o /tmp/auth-response -w '%{http_code}' -H 'X
 [ "$code" = 200 ]
 grep serverInfo /tmp/auth-response
 sid=$(awk 'tolower($1)=="mcp-session-id:" {gsub("\r","",$2);print $2}' /tmp/mcp-headers)
-/usr/sbin/dropbear -R -F -E -s -p 127.0.0.1:22 >/tmp/dropbear.log 2>&1 &
+dropbearkey -t ed25519 -f /tmp/lab-hostkey >/dev/null
+/usr/sbin/dropbear -F -E -s -r /tmp/lab-hostkey -p 127.0.0.1:22 >/tmp/dropbear.log 2>&1 &
 ssh_pid=$!
 sleep 1
 curl --fail -s -o /dev/null -H 'X-MCP-AUTH: test-lab-token' -H "Mcp-Session-Id: $sid" -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' --data '{"jsonrpc":"2.0","method":"notifications/initialized"}' http://127.0.0.1:18000/mcp

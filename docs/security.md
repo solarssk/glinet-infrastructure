@@ -4,7 +4,7 @@ MCP provides administrative execution, not a read-only monitoring API. Its only 
 
 - Master switch, MCP, metrics and radio start disabled in the package configuration.
 - SSH Fleet is pinned at v0.1.3, commit `f4263162416d5ae5d1af543433c0b7e12fd1b283`, rebuilt from its vendored sources with CGO disabled. An empty token cannot start the managed MCP instance.
-- The 256-bit token and ECDSA private key use mode 600 under a mode-700 directory. The private key remains on the router. The managed authorized-key entry disables port forwarding, agent forwarding and PTY; it still permits noninteractive root commands.
+- The 256-bit token and Ed25519 private key use mode 600 under a mode-700 directory. The private key remains on the router. The managed authorized-key entry disables port forwarding, agent forwarding and PTY; it still permits noninteractive root commands.
 - Upstream Fleet uses in-memory SSH TOFU, not persistent known-host pinning. This is acceptable only within the stated localhost trust model; a future hardened SSH backend should pin the local server key persistently.
 - The HTTP origin is not TLS. Anyone who can reach the trusted management LAN and obtain the token can use it. Firewall RETURN preserves policy; configure LAN segmentation/source ACLs separately.
 - IPv4 binds to the current configured management-device address; non-management interfaces are dropped at the service ports. IPv6 ports are dropped and no IPv6 listener is launched. The operator must select the correct LAN device.

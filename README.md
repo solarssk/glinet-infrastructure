@@ -15,7 +15,7 @@ This project is for people who want to manage their own routers and collect cell
 | `gl-sdk4-ui-glinfra` | Native Applications entry and authenticated configuration page for compatible SDK4 firmware |
 | `luci-app-glinfra` | LuCI → Services → Infrastructure; useful when the native panel is unavailable |
 
-**MCP and managed metrics are off by default.** Installation does not grant SSH access or generate credentials. Explicit provisioning creates one local ECDSA key and a random MCP token. The inventory contains only the router itself. No site addresses, cloud account, tunnel or external monitoring stack are included.
+**MCP and managed metrics are off by default.** Installation does not grant SSH access or generate credentials. Explicit provisioning creates one local Ed25519 key and a random MCP token. The inventory contains only the router itself. No site addresses, cloud account, tunnel or external monitoring stack are included.
 
 MCP is powerful: a client with the token can execute commands as **root**. Enable it only on a trusted management network and put remote access behind an authenticated HTTPS gateway. The origin uses HTTP and the upstream SSH client uses in-memory TOFU. See [security and access](docs/security.md).
 

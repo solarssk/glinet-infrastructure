@@ -19,7 +19,7 @@ start_service() {
   case "$instance" in
    metrics) [ "$metrics_enabled" = 1 ] || continue ;;
    mcp) [ "$mcp_enabled" = 1 ] || continue
-    [ -x /usr/bin/mcp-ssh-fleet ] && [ -s /etc/glinfra/token ] && [ -s /etc/glinfra/id_ecdsa.pem ] || return 1 ;;
+    [ -x /usr/bin/mcp-ssh-fleet ] && [ -s /etc/glinfra/token ] && [ -s /etc/glinfra/id_ed25519 ] || return 1 ;;
   esac
   procd_open_instance "$instance"
   procd_set_param command /usr/libexec/glinfra/run "$instance"

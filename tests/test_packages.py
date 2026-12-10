@@ -13,7 +13,7 @@ class Packages(unittest.TestCase):
       self.assertEqual(m.uid,0);self.assertEqual(m.gid,0);self.assertNotIn('..',m.name.split('/'));self.assertFalse(m.issym())
      if p.name.startswith('glinet-infrastructure_'):
       config=data.extractfile('./etc/config/glinfra').read().decode();self.assertIn("option mcp_enabled '0'",config);self.assertIn("option management_ip ''",config)
-      self.assertFalse(any(n.endswith(('token','id_ecdsa.pem','inventory.yaml')) for n in data.getnames()))
+      self.assertFalse(any(n.endswith(('token','id_ed25519','inventory.yaml')) for n in data.getnames()))
  def test_manifest(self):
   for line in (ROOT/'dist/SHA256SUMS').read_text().splitlines():
    digest,name=line.split('  ');self.assertEqual(digest,hashlib.sha256((ROOT/'dist'/name).read_bytes()).hexdigest())

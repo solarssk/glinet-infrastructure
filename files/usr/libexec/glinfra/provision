@@ -9,9 +9,9 @@ flock -x 8
 tmp=$(mktemp -d "$D/.provision.XXXXXX")
 trap 'rm -rf "$tmp"' EXIT HUP INT TERM
 if [ ! -s "$D/token" ]; then openssl rand -hex 32 > "$tmp/token";mv "$tmp/token" "$D/token";fi
-if [ ! -s "$D/id_ecdsa.pem" ]; then openssl ecparam -name prime256v1 -genkey -noout -out "$tmp/key";mv "$tmp/key" "$D/id_ecdsa.pem";fi
-chmod 600 "$D/token" "$D/id_ecdsa.pem"
-ssh-keygen -y -f "$D/id_ecdsa.pem" > "$D/public.key"
+if [ ! -s "$D/id_ed25519" ]; then ssh-keygen -q -t ed25519 -N '' -f "$tmp/key";mv "$tmp/key" "$D/id_ed25519";fi
+chmod 600 "$D/token" "$D/id_ed25519"
+ssh-keygen -y -f "$D/id_ed25519" > "$D/public.key"
 mkdir -p /etc/dropbear
 [ -e /etc/dropbear/authorized_keys ] || touch /etc/dropbear/authorized_keys
 # Unique exact key material; never rewrite or delete other authorized keys.

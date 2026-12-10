@@ -13,12 +13,12 @@ case "${1:-}" in
  mcp)
   [ "$mcp_enabled" = 1 ]
   D=/etc/glinfra
-  [ -s "$D/token" ] && [ -s "$D/id_ecdsa.pem" ]
+  [ -s "$D/token" ] && [ -s "$D/id_ed25519" ]
   [ "$(stat -c %a "$D/token")" = 600 ]
-  [ "$(stat -c %a "$D/id_ecdsa.pem")" = 600 ]
+  [ "$(stat -c %a "$D/id_ed25519")" = 600 ]
   export SSH_FLEET_TRANSPORT=http SSH_FLEET_ADDR="$ADDR:$mcp_port"
   export SSH_FLEET_INVENTORY_PATH=/var/run/glinfra/inventory.yaml
-  export SSH_FLEET_KEY_PATH="$D/id_ecdsa.pem"
+  export SSH_FLEET_KEY_PATH="$D/id_ed25519"
   SSH_FLEET_AUTH_TOKEN="$(cat "$D/token")"
   export SSH_FLEET_AUTH_TOKEN
   [ "${#SSH_FLEET_AUTH_TOKEN}" -eq 64 ]
