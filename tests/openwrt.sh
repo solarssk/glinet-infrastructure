@@ -52,12 +52,17 @@ kill "$ssh_pid" "$fleet_pid"
 uci set glinfra.main.enabled=1
 uci set glinfra.main.device=eth0
 uci set glinfra.main.metrics_enabled=1
-uci set glinfra.main.mcp_host=edge-router
+uci set glinfra.main.mcp_host=null
 uci set glinfra.main.management_ip=192.0.2.1
 uci commit glinfra
 /etc/init.d/glinfra start
 /usr/libexec/glinfra/health
-grep -Fxq '  - name: edge-router' /var/run/glinfra/inventory.yaml
+grep -Fxq '  - name: "null"' /var/run/glinfra/inventory.yaml
+uci set glinfra.main.mcp_host=edge-router
+uci commit glinfra
+/etc/init.d/glinfra restart
+/usr/libexec/glinfra/health
+grep -Fxq '  - name: "edge-router"' /var/run/glinfra/inventory.yaml
 /usr/libexec/glinfra/refresh-origin.sh reconcile
 /usr/libexec/glinfra/refresh-origin.sh reconcile
 [ "$(iptables -S INPUT | grep -c -- '-j GLINFRA_GUARD')" = 1 ]
@@ -93,6 +98,7 @@ token_before=$(sha256sum /etc/glinfra/token)
 # Simulate a pre-0.1.1 installation with a locally generated host name and no UCI option.
 uci delete glinfra.main.mcp_host
 uci commit glinfra
+sed -i 's/name: "edge-router"/name: edge-router/' /var/run/glinfra/inventory.yaml
 for offset in 1 2;do
  fixture=/work/build/fixtures/$offset/dist
  usign -S -s /tmp/lab-sign.key -m "$fixture/SHA256SUMS" -x /tmp/fixture.sig
@@ -102,13 +108,13 @@ for offset in 1 2;do
  cp /tmp/fixture.sig "/tmp/release-$offset/SHA256SUMS.sig"
  glinfra-update install "/tmp/release-$offset" "$TEST_ARCH" luci
  [ "$(uci get glinfra.main.mcp_host)" = edge-router ]
- grep -Fxq '  - name: edge-router' /var/run/glinfra/inventory.yaml
+ grep -Fxq '  - name: "edge-router"' /var/run/glinfra/inventory.yaml
 done
 expected=$(lua -e "local a,b,c=string.match('$(cat /work/VERSION)', '(%d+)%.(%d+)%.(%d+)');print(a..'.'..b..'.'..(tonumber(c)+2)..'-1')")
 [ "$(cat /usr/share/glinfra/version)" = "$expected" ]
 glinfra-update rollback
 [ "$(uci get glinfra.main.mcp_host)" = edge-router ]
-grep -Fxq '  - name: edge-router' /var/run/glinfra/inventory.yaml
+grep -Fxq '  - name: "edge-router"' /var/run/glinfra/inventory.yaml
 expected=$(lua -e "local a,b,c=string.match('$(cat /work/VERSION)', '(%d+)%.(%d+)%.(%d+)');print(a..'.'..b..'.'..(tonumber(c)+1)..'-1')")
 [ "$(cat /usr/share/glinfra/version)" = "$expected" ]
 [ "$token_before" = "$(sha256sum /etc/glinfra/token)" ]

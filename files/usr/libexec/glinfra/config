@@ -9,7 +9,9 @@ if arg[1]=='migrate-mcp-host' then
  local content=inventory:read(4096) or ''
  inventory:close()
  local name=content:match('^hosts:\n  %- name: ([^\n]+)\n    addr: 127%.0%.0%.1\n')
- if not name or not config.validate({mcp_host=name}) then os.exit(0) end
+ if not name then os.exit(0) end
+ name=name:match('^"([A-Za-z0-9_%-]+)"$') or name
+ if not config.validate({mcp_host=name}) then os.exit(0) end
  if next(u:changes('glinfra') or {}) then os.exit(1) end
  if not u:set('glinfra','main','mcp_host',name) or not u:commit('glinfra') then os.exit(1) end
  os.exit(0)
