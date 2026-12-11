@@ -8,28 +8,20 @@ Expose Prometheus metrics from your router, including cellular signal metrics on
 
 ## Get started
 
-Check [GitHub Releases](https://github.com/solarssk/glinet-mcp-metrics/releases) for signed IPKs and the [compatibility matrix](docs/compatibility.md) for tested firmware. The package requires OpenWrt with opkg and fw3/iptables.
+1. [Check compatibility](docs/compatibility.md) for your router's opkg architecture and firmware. The backend requires opkg and fw3/iptables.
+2. [Download, verify and install](docs/installation.md) the signed IPKs from GitHub Releases. Start with the core package and choose a panel for your firmware.
+3. [Enable and test Prometheus](docs/installation.md#4-enable-and-test-prometheus) from your management network.
+4. [Set up SSH MCP](docs/installation.md#5-optional-set-up-ssh-mcp) if you need remote administration. SSH MCP can run commands as **root**. Enable it only on a trusted management network.
 
-1. SSH to your router and run `opkg print-architecture`. Check the package target and firmware against the compatibility matrix.
-2. On your computer, download the release assets and verify the signed manifest. Copy the core IPK and the packages you want to the router.
-3. Install the selected IPKs with `opkg`. Open **Infrastructure**, select your management LAN device, and enable the services you want. Both services start disabled.
+## Operate your router
 
-[Follow the installation guide for exact commands, package selection, and first-run checks.](docs/installation.md)
-
-| If you want… | Install |
+| I want to… | Guide |
 |---|---|
-| Prometheus metrics | `glinet-infrastructure` |
-| The GL.iNet Applications page | Add `gl-sdk4-ui-glinfra` |
-| The LuCI page | Add `luci-app-glinfra` |
-| SSH MCP | Add `glinet-infrastructure-mcp` matching your router's opkg architecture |
-
-SSH MCP can execute commands as **root**. Enable it only on a trusted management network and use an authenticated HTTPS gateway for remote access. [Security and access](docs/security.md)
-
-## Operate and maintain
-
-- [Configuration and UCI](docs/configuration.md)
-- [Signed updates and rollback](docs/updates.md)
-- [Remove the packages and optionally purge local state](docs/installation.md#uninstall)
+| Change the management LAN, ports or modem collection | [Configuration and UCI](docs/configuration.md) |
+| Install a newer release or recover a previous one | [Signed updates and rollback](docs/updates.md) |
+| Remove the packages or delete retained credentials | [Uninstall](docs/installation.md#uninstall) |
+| Understand access and credential handling | [Security and access](docs/security.md) |
+| See which tests ran on actual hardware | [Tests and evidence](docs/testing.md) |
 
 ## Build and contribute
 

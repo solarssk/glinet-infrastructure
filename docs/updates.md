@@ -14,26 +14,40 @@ df -h /overlay /tmp
 
 Keep a protected copy of `/etc/config/glinfra` and the signed assets for the version currently running. If you have those assets and have never used the updater, install that same version through the updater before moving to a newer version. This seeds the verified package cache so the next update has a previous package set to restore.
 
-## Install a published update
+## 1. Download and install on the router
 
-For example, when a release tagged `v0.1.1` is published, these commands update a GL-X2000 using the native panel:
+Choose the tag shown on [GitHub Releases](https://github.com/solarssk/glinet-mcp-metrics/releases), an unused download directory, and your opkg architecture. The example uses the GL-X2000 and native panel. Replace `vX.Y.Z` before running it.
 
 ```sh
-tag=v0.1.1
+tag=vX.Y.Z
 download_dir="/tmp/glinfra-${tag}"
 glinfra-update download "$tag" "$download_dir" &&
 glinfra-update install "$download_dir" aarch64_cortex-a53_neon-vfpv4 native
 ```
 
-Use the published tag, an unused download directory and the architecture shown by opkg on your router. Choose `native` for the GL.iNet panel, `luci` for LuCI, or `core` for a router without either UI. The updater includes the matching MCP binary in each release set. Installing it does not enable SSH MCP. If both UIs are installed, remove the unused UI before upgrading or keep the signed assets for both versions. Install the second UI separately from the same signed release after verifying its manifest and package hash. If you later roll back, restore that UI separately as described below.
+| Mode | Use it for |
+|---|---|
+| `native` | GL.iNet Applications panel |
+| `luci` | LuCI |
+| `core` | No web panel |
 
-If the router cannot reach GitHub, run `tools/fetch-release.sh v0.1.1 DIRECTORY` on a workstation with GitHub CLI. Copy the download directory to the router and run the same `glinfra-update install` command.
+Each mode installs the matching MCP binary. The existing MCP enable setting controls whether the service starts. For installations with both panels, the updater manages one panel. Verify the second panel's IPK against the same signed release manifest and install it separately after the update. Keep its former IPK if you need to roll it back.
 
-After installation, run `glinfra status`, confirm the new version and check the services you use. Refresh your admin panel and scrape the metrics endpoint from the management LAN if metrics are enabled.
+If the router cannot reach GitHub, use the commands below from a checkout on a computer with GitHub CLI. Use the same published tag and replace `router.lan` with your router's management address. Then SSH to the router and run the install command above.
 
-Verification occurs before opkg: valid signature, strict filenames, one release version, correct architecture, required package set, and matching SHA-256 for each selected payload. `opkg` verifies dependency availability/ABI as an additional check. Neither `--force-depends` nor `--force-overwrite` is used.
+```sh
+tag=vX.Y.Z
+tools/fetch-release.sh "$tag" "glinfra-$tag" &&
+scp -O -r "glinfra-$tag" root@router.lan:/tmp/
+```
 
-After installation the service restarts and checks that its procd instances own listeners at the expected address/ports. A listener failure triggers an attempt to restore the previous cached signed package set and its prior configuration. This checks service ownership/reachability, not upstream network/gateway behavior or full application health. All services disabled is a valid configuration.
+## 2. Verify the update
+
+1. Run `glinfra status` and confirm the installed version.
+2. Reload the admin panel and check the saved settings.
+3. If you use Prometheus, verify that the target is **UP**. If you use SSH MCP, reconnect from your usual client and check that it can list its tools.
+
+The updater checks the signature, filenames, release version, package set, architecture and SHA-256 hashes before running opkg. After installation, it checks that the managed instances own their expected listeners. On failure it attempts to restore the previous verified package set with its prior configuration. Check Prometheus and MCP separately because those clients can depend on routing and gateways outside the router.
 
 ## MCP host names when upgrading from 0.1.0
 
@@ -43,12 +57,14 @@ If you customized the name on 0.1.0, keep a device backup before upgrading. An u
 
 ## Rollback
 
-```sh
-glinfra-update rollback
-glinfra rollback-config
-```
+Choose the recovery command based on what changed.
 
-The first command reinstalls the previous verified package set with explicit downgrade permission; the second restores only the previous configuration. Rollback re-verifies signatures/hashes. Cache directory: `/etc/glinfra/rollback`.
+| What changed | Command on the router |
+|---|---|
+| A package upgrade | `glinfra-update rollback` |
+| A setting in the panel or through `glinfra apply` | `glinfra rollback-config` or **Restore previous** in the panel |
+
+Package rollback re-verifies the previous signed package set in `/etc/glinfra/rollback` and explicitly permits its downgrade. Repeat the checks in [Verify the update](#2-verify-the-update) after recovery.
 
 Package rollback restores only the UI selected in the cached set. If you upgraded a second UI separately, verify its IPK against the signed manifest from the release you are rolling back to, then run `opkg install --force-downgrade /path/to/verified-ui.ipk` with that IPK. Confirm both installed UI versions match the restored backend.
 
@@ -63,7 +79,7 @@ Cache contains two release sets and can use tens of megabytes. Check free overla
 1. Update `VERSION`, changelog and release notes; run all tests for the three supported package targets.
 2. Push a version tag matching `VERSION`. The CI matrix builds Fleet from a pinned commit, produces deterministic IPKs and runs real opkg/procd tests.
 3. After the build matrix and SDK4 contract checks pass, CI signs the combined manifest with the dedicated `RELEASE_SIGNING_KEY` secret and verifies that signature against `keys/release.pub`.
-4. CI publishes a normal release with the verified IPKs, checksums and signature.
+4. GoReleaser publishes a normal release with the verified IPKs, checksums and signature.
 
 Before tagging, maintainers can manually run **Build and verify** with the signing input enabled. Download the `signed-ipks` artifact for verification. A manual run cannot publish a release.
 

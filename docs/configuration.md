@@ -40,6 +40,17 @@ Direct `uci set` + `uci commit glinfra` + `/etc/init.d/glinfra reload` is availa
 
 `glinfra status` reports sanitized board/firmware, modem availability, passthrough state, version and configuration. It does not report credentials. The inventory is generated in RAM with one localhost root entry using the configured name and SSH port. Set **MCP host name** in Infrastructure or change `glinfra.main.mcp_host` through UCI. Arbitrary remote inventories and arbitrary executable paths are deliberately not accepted.
 
+## Apply settings over SSH
+
+Save the complete JSON example above as `metrics.json` on the router. Adjust the device and port to your management LAN, then run:
+
+```sh
+glinfra apply < metrics.json
+glinfra status
+```
+
+Use [the first-run metrics check](installation.md#4-enable-and-test-prometheus) to verify reachability. If you need to undo the change, run `glinfra rollback-config`.
+
 ## Cellular metrics
 
 `glinet_modem_signal_query_success` distinguishes a missing/failed modem query from a successful signal response. Available fields include RSRP, RSSI, RSRQ, SINR, strength, timestamp and network type. Slot/type labels are constrained. No modem is reported as failure/absence, never as a fabricated zero signal. Use the timestamp to monitor freshness.
