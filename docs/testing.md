@@ -6,6 +6,7 @@ The results below distinguish CI and physical firmware tests.
 
 - ARM64 and AMD64 SSH Fleet binaries built from the pinned v0.1.3 commit using Go 1.27.5 with CGO disabled and vendored dependencies.
 - 30 configuration cases: safe defaults, acknowledgement requirement, boolean/type checks, invalid/duplicate ports, device/IPv4 validation and command-expression rejection.
+- Native form settings serialization fuzzed with 500 generated cases in the Coverage workflow.
 - Native view evaluated as the SDK4 component loader expects; render tree and explicit-header POST transport checked in Node.
 - The native CGI status request also runs against the real backend in OpenWrt with only the GL session lookup substituted; the LuCI CBI model is loaded by the real LuCI library. Native CGI authorization cases cover absent/malformed/cookie-only credentials, expired session, non-root session, wrong method, content type, size and unsupported action. ubus is stubbed for these tests; this is not a real firmware login/logout test.
 - Collector tests cover disabled mode, no modem data and filtered/sanitized signal labels.

@@ -1,20 +1,24 @@
 # Architecture
 
-```text
-GL.iNet Applications ── explicit root session ── CGI ─┐
-LuCI authenticated CBI ──────────────────────────────┤
-Local CLI ──────────────────────────────────────────┘
-                          │
-                 validator + UCI transaction
-                          │
-                        procd
-                  ┌───────┴────────┐
-          Lua Prometheus       SSH Fleet
-          LAN IPv4 only        LAN IPv4 + token
-                  └───────┬────────┘
-              owned iptables/ip6tables guards
-                 + optional logical-IP DNAT
+See [installation](installation.md) for router setup and [configuration](configuration.md) for the settings shared by all three interfaces.
+
+```mermaid
+flowchart TD
+    GL["GL.iNet admin panel"] --> CGI["Plugin CGI checks root session"]
+    CGI --> Apply["Configuration validator"]
+    LuCI["Authenticated LuCI form"] --> Apply
+    CLI["Local glinfra CLI"] --> Apply
+    Apply --> UCI["UCI configuration and rollback snapshot"]
+    UCI --> Procd["procd supervision"]
+    Procd --> Guard["Install management LAN firewall guards"]
+    Guard --> Metrics["Lua Prometheus exporter"]
+    Guard --> MCP["Optional token-authenticated SSH MCP"]
+    Prom["Prometheus server on management LAN"] --> Metrics
+    Client["MCP client on management LAN"] --> MCP
+    MCP --> SSH["Local SSH server"]
 ```
+
+## Service lifecycle
 
 The backend does not import the GL.iNet UI. UI package removal leaves services configurable through UCI/CLI. procd supervises named instances, limits restart loops and receives config reload triggers. Startup installs guards before starting listeners and refuses a missing management address instead of binding a wildcard.
 

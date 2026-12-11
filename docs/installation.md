@@ -7,14 +7,15 @@ Use a spare router for the first installation and keep independent administrator
 SSH to the router and run:
 
 ```sh
+cat /etc/openwrt_release
 opkg print-architecture
 ```
 
 Match an architecture listed by opkg to the [firmware compatibility matrix](compatibility.md). The published targets are `aarch64_cortex-a53`, `aarch64_cortex-a53_neon-vfpv4` and `x86_64`. The backend requires fw3/iptables. Install dependencies from the firmware's own feeds. If opkg cannot resolve a dependency, stop and check firmware compatibility.
 
-## 2. Verify the packages on your computer
+## 2. Download and verify on your computer
 
-Download all six IPKs, `SHA256SUMS` and `SHA256SUMS.sig` from the same release into an empty directory. You will copy only the packages for your router in the next step. Put `release.pub` from an independently trusted checkout of this repository in that directory. Run both commands there with `usign` and GNU `sha256sum` available:
+Download all six IPKs, `SHA256SUMS` and `SHA256SUMS.sig` from the same release into an empty directory. You will copy only the packages for your router in the next step. Copy [keys/release.pub](../keys/release.pub) from an independently trusted checkout to that directory as `release.pub`. The IPK marked `all` is architecture-independent. Only the optional MCP binary needs a CPU-specific IPK. Run both commands there with `usign` and GNU `sha256sum` available:
 
 ```sh
 usign -V -p release.pub -m SHA256SUMS -x SHA256SUMS.sig &&
@@ -34,7 +35,17 @@ Copy the core IPK and your selected optional IPKs to a dedicated directory on th
 | `luci-app-glinfra_` | For **Services → Infrastructure** on LuCI with `luci-compat`. Both UI packages can coexist. |
 | `glinet-infrastructure-mcp_` | For SSH MCP. Copy only the IPK whose architecture matches step 1. |
 
-Commit or revert pending firewall UCI edits first. On the router, run:
+From the verified download directory on your computer, use the commands below for a **GL-X2000 with the native panel and metrics**. Replace `router.lan` with your router's management address and set `version` to the release version without the `v` prefix. Adjust the two filenames using the table above. For SSH MCP, add its exact architecture-specific filename to the copy command. The `scp -O` option works with older Dropbear installations that lack SFTP.
+
+```sh
+router=router.lan
+version=0.1.0
+ssh "root@$router" 'mkdir -m 700 /tmp/glinfra-install' &&
+scp -O "glinet-infrastructure_${version}-1_all.ipk" \
+  "gl-sdk4-ui-glinfra_${version}-1_all.ipk" "root@$router:/tmp/glinfra-install/"
+```
+
+Use a fresh destination for each attempt. Commit or revert pending firewall UCI edits first. Then SSH to the router and run:
 
 ```sh
 cd /tmp/glinfra-install &&
@@ -44,18 +55,16 @@ opkg install ./*.ipk
 
 The native UI checks for the vendor OUI directories and `gl-session`. If that package refuses to install, use the LuCI IPK on supported firmware. Refresh the admin page to load the menu entry.
 
-## 4. Configure and verify
+## 4. Enable and test Prometheus
 
-- **Management LAN:** Select the device that serves your management network. Leave **Logical IPv4** empty unless an upstream device already routes that management address. Turn on **Enable services** when ready.
-- **Prometheus:** Enable it, choose the metrics port (default `9100`), and optionally enable **Collect modem signals** when a supported modem is available.
-- **SSH MCP:** If you installed the optional binary and need SSH MCP, use **Set up credentials**, review the root-access warning, acknowledge it, and enable SSH MCP. The client token is stored on the router at `/etc/glinfra/token`. See [security and access](security.md) before connecting a client.
-- **Apply:** Click **Apply settings**. Check status with `glinfra status` on the router. For metrics, open `http://ROUTER_LAN_IP:9100/metrics` from the management LAN, replacing the address and port with your settings.
+Services start disabled. In **Applications → Infrastructure** (GL.iNet) or **Services → Infrastructure** (LuCI):
 
-For later changes, see [configuration](configuration.md) and [signed updates and rollback](updates.md). The verified updater currently selects the matching MCP binary as part of the release set, even if you omitted it at first installation.
+1. Under **Management LAN**, select the router device connected to your trusted management network, commonly `br-lan`. Leave **Logical IPv4** empty unless an upstream device already routes a dedicated address to the router.
+2. Turn on **Enable services** and **Enable Prometheus**. Keep the default port `9100` if it is free. Enable **Collect modem signals** only if you have a compatible modem and want cellular metrics.
+3. Click **Apply settings**, reload the page and check that the settings persisted. For a CLI-only router, follow [Configuration and UCI](configuration.md).
+4. On the router, run `glinfra status`. From a machine on the management LAN, open `http://router.lan:9100/metrics`, substituting your address and port. The response should contain metric samples.
 
-## 5. Connect your monitoring or MCP client
-
-For Prometheus, add the router as a target on your Prometheus server. Replace `router.lan` and the port with the address and port reachable from that server.
+In your Prometheus server configuration, add this job to the existing `scrape_configs` list. Use the address reachable from the Prometheus server.
 
 ```yaml
 scrape_configs:
@@ -64,9 +73,16 @@ scrape_configs:
       - targets: ["router.lan:9100"]
 ```
 
-Check that the target is **UP**. Enable **Collect modem signals** only if you want cellular metrics and have a compatible modem.
+Reload Prometheus and confirm the target is **UP**. If it is down, test the endpoint from the Prometheus server and check the port, management LAN selection and firewall policy.
 
-For SSH MCP, configure a client that supports Streamable HTTP and custom headers. For example, use `http://router.lan:8000/mcp`, replacing `router.lan` with the router’s management address and `8000` with the configured MCP port. Set the `X-MCP-AUTH` header from the token stored on the router in `/etc/glinfra/token`. Keep that value in the client's secret store. For remote use, point the client at your authenticated HTTPS gateway and keep access to the HTTP origin restricted to the management network.
+## 5. Optional: Set up SSH MCP
+
+1. If you installed the optional MCP IPK, open the SSH MCP card and click **Set up credentials**. This creates a client token and a dedicated local SSH key.
+2. Read [Security and access](security.md). Acknowledge root execution, turn on **Enable services** and **Enable SSH MCP**, then click **Apply settings**.
+3. Configure an MCP client that supports Streamable HTTP and custom headers. On the management LAN, use `http://router.lan:8000/mcp` with your router's address and configured MCP port. Set `X-MCP-AUTH` to the token from `/etc/glinfra/token` and store it as a secret in the client. For remote use, connect through an authenticated HTTPS gateway.
+4. Connect and confirm that the client can list the available tools.
+
+For later changes, use [Configuration and UCI](configuration.md). For new releases, follow [Signed updates and rollback](updates.md).
 
 ## Existing installations
 
@@ -74,10 +90,12 @@ Do not install over a manually configured service without planning the port and 
 
 ## Uninstall
 
-Disable the master switch first, then remove the optional UI(s), binary and backend:
+Disable the master switch and apply the change. Remove the optional packages you installed, followed by the backend. Omit lines for optional packages you did not install:
 
 ```sh
-opkg remove gl-sdk4-ui-glinfra luci-app-glinfra glinet-infrastructure-mcp
+opkg remove gl-sdk4-ui-glinfra
+opkg remove luci-app-glinfra
+opkg remove glinet-infrastructure-mcp
 opkg remove glinet-infrastructure
 ```
 

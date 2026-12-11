@@ -1,6 +1,6 @@
 # Compatibility
 
-Compatibility has three separate dimensions: CPU/package ABI, OpenWrt backend, and GL.iNet UI runtime. A successful Go cross-build alone proves none of the other two.
+Match your opkg architecture and firmware in the table before [installing](installation.md). The GL-X2000 on firmware 4.7.19 has a physical acceptance record for 0.1.0. Other listed targets have CI coverage.
 
 | Target | Build/test policy | Physical router acceptance |
 |---|---|---|
