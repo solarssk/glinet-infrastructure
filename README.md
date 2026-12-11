@@ -33,7 +33,7 @@ SSH MCP can execute commands as **root**. Enable it only on a trusted management
 
 ## Build and contribute
 
-Requirements include Go 1.26.12, Python 3, Lua 5.1, Node.js, ShellCheck and Docker. Go dependencies come from a pinned vendor tree.
+Requirements include Go 1.27.5, Python 3, Lua 5.1, Node.js, ShellCheck and Docker. Go dependencies come from a pinned vendor tree.
 
 ```sh
 tools/build-fleet.sh arm64

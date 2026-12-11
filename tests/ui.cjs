@@ -41,9 +41,12 @@ async function run() {
   assert.equal(context.status.config.enabled, '0');
 
 
-  context.config.enabled = '1';
+  const mcpFields = cards[3].children[1].children[1].children;
+  const hostField = mcpFields.find(field => field.children[0].props === 'MCP host name');
+  assert.ok(hostField);
+  hostField.children[1].props.on.input({target: {value: 'edge-router'}});
   await context.action('apply');
-  assert.deepEqual(calls[1].body, {action: 'apply', config: {enabled: '1'}});
+  assert.deepEqual(calls[1].body, {action: 'apply', config: {enabled: '1', mcp_host: 'edge-router'}});
   assert.equal(calls[2].body.action, 'status');
   assert.equal(context.error, '');
 

@@ -35,6 +35,12 @@ Verification occurs before opkg: valid signature, strict filenames, one release 
 
 After installation the service restarts and checks that its procd instances own listeners at the expected address/ports. A listener failure triggers an attempt to restore the previous cached signed package set and its prior configuration. This checks service ownership/reachability, not upstream network/gateway behavior or full application health. All services disabled is a valid configuration.
 
+## MCP host names when upgrading from 0.1.0
+
+Version 0.1.1 stores the MCP target name in `glinfra.main.mcp_host`. If that setting is absent, installation imports a valid name from the current generated localhost inventory when available. An explicitly saved name takes precedence. The default is `router`.
+
+If you customized the name on 0.1.0, keep a device backup before upgrading. An unmodified 0.1.0 package always generates `router`, so a cached package rollback to 0.1.0 cannot honor the new UCI setting. Restoring a previous site-specific startup customization requires the device backup. Rollback between versions supporting the setting restores the saved configuration, including the host name.
+
 ## Rollback
 
 ```sh

@@ -3,6 +3,9 @@ local count=0
 local function valid(c) count=count+1;local v,e=config.validate(c);assert(v,e);return v end
 local function bad(c) count=count+1;local v=config.validate(c);assert(not v,'Expected rejection') end
 assert(valid({}).mcp_enabled=='0')
+assert(valid({}).mcp_host=='router')
+assert(valid({mcp_host='edge-router_01'}).mcp_host=='edge-router_01')
+for _,v in ipairs({'','-router','router.lan','router:22','two hosts','router\n    user: root',string.rep('a',64)}) do bad({mcp_host=v}) end
 valid({management_ip='192.0.2.1',device='br-management',metrics_port='09100'})
 valid({mcp_enabled='1',mcp_ack_root='1',enabled='1'})
 for _,v in ipairs({'0','65536','80','-1','1.2','9100;id','$(id)',''}) do bad({metrics_port=v}) end

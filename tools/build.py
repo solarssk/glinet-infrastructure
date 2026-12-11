@@ -37,6 +37,7 @@ POST=r'''#!/bin/sh
 set -eu
 mkdir -p /etc/glinfra
 chmod 700 /etc/glinfra
+/usr/libexec/glinfra/config migrate-mcp-host
 /etc/init.d/glinfra enable
 # Our include runs after fw3 reload; it does not edit the vendor rules.
 uci -q get firewall.glinfra >/dev/null && exit 0

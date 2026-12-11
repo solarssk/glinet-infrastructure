@@ -7,7 +7,7 @@ f.reset=false
 local c,e=cfg.load()
 if not c then f.description=e;return f end
 local section=f:section(SimpleSection)
-for _,k in ipairs({'enabled','device','management_ip','metrics_enabled','metrics_port','radio_enabled','mcp_enabled','mcp_port','mcp_ack_root','ssh_port'}) do
+for _,k in ipairs({'enabled','device','management_ip','metrics_enabled','metrics_port','radio_enabled','mcp_enabled','mcp_host','mcp_port','mcp_ack_root','ssh_port'}) do
  local boolean=k=='enabled' or k:match('_enabled$') or k=='mcp_ack_root'
  local o=section:option(boolean and Flag or Value,k,k:gsub('_',' '))
  o.default=c[k];o.rmempty=false
