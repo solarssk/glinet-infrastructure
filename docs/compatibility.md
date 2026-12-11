@@ -6,12 +6,14 @@ All three architectures below have [signed IPKs in GitHub Releases](https://gith
 |---|---|---|
 | `aarch64_cortex-a53` (ARM64) | Supported | OpenWrt 21.02.7 armvirt/64 containers in CI on ARM64 |
 | `x86_64` (AMD64) | Supported | OpenWrt 21.02.7 x86/64 containers in CI on AMD64 |
-| `aarch64_cortex-a53_neon-vfpv4` (ARM64) | Supported | ARM64 CI and physical GL-X2000 running GL.iNet 4.7.19 with package 0.1.0 |
+| `aarch64_cortex-a53_neon-vfpv4` (ARM64) | Supported | ARM64 CI and physical GL-X2000 running GL.iNet 4.7.19 with packages 0.1.0 and 0.1.1 |
 | Other ARM64 package ABIs, ARMv7, MIPS, RISC-V | Unsupported | No package builds |
 
 The container matrix checks backend installation, Prometheus, optional SSH MCP and package lifecycle. The physical GL-X2000 test also covered the native panel, configuration rollback and restoration from a device snapshot. See [Native Applications page](#native-applications-page) for firmware-specific UI requirements.
 
 The backend is intentionally **fw3 / iptables only**. It requires IPv4 and IPv6 iptables support, comment/multiport/DNAT matches, procd, UCI, Lua 5.1, ubus and opkg. Enabling services fails if either guard cannot be installed. There is no IPv6 listener; IPv6 service ports are blocked. Existing firewall policy still decides which LAN clients can connect. No ACCEPT, route, FORWARD or vendor rule is added or removed.
+
+The [0.1.1 hardware test record](testing.md#gl-x2000-hardware-acceptance-for-011) covers the signed upgrade, preservation of the MCP target name, a live MCP client call and fresh Prometheus data in Grafana.
 
 The [0.1.0 hardware test record](testing.md#gl-x2000-hardware-acceptance-for-010) lists the checks completed on GL-X2000 firmware 4.7.19 and the remaining firmware-specific checks.
 

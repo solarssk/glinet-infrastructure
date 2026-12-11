@@ -36,6 +36,21 @@ Tested on 2026-12-10 with GL.iNet firmware 4.7.19, OpenWrt 19.07-SNAPSHOT/QSDK a
 
 After testing, the three `0.1.0-1` packages were left installed with the original settings restored and SSH MCP disabled. The package installation, configuration rollback and snapshot restore exercised here are separate from a real signed-release update.
 
+## GL-X2000 hardware acceptance for 0.1.1
+
+On 2026-12-11, RT02 (GL-X2000, GL.iNet firmware 4.7.19,
+`aarch64_cortex-a53_neon-vfpv4`) was upgraded from 0.1.0 to the
+[signed public 0.1.1 release](https://github.com/solarssk/glinet-mcp-metrics/releases/tag/v0.1.1).
+The router verified the release signature and package hashes. The core, native
+panel and SSH MCP packages all reported `0.1.1-1` after installation.
+
+| Check | Result |
+|---|---|
+| MCP target name | The upgrade preserved `rt02-dc01` in UCI and in the active SSH Fleet inventory. |
+| Official MCP client | The connected infrastructure client reconnected after the service restart and successfully performed a read-only command using `rt02-dc01`. |
+| Prometheus and Grafana | The Grafana Prometheus datasource returned a scrape taken after the update. The target was UP, reported 642 samples, and the modem signal query returned success. The metrics endpoint also responded from the management LAN. |
+| Recovery | A protected backup and an automatic rollback timer were prepared before applying the update. The timer was disarmed after acceptance. The router was left on 0.1.1 and package rollback was not exercised in this run. |
+
 ## Hardware checks still open
 
 The final 0.1.0 build has no hardware result for signed release-to-release upgrade and cached package rollback, LuCI, full logout/session expiry, modem collection, authenticated MCP commands, WAN/guest reachability, a passthrough address change, cold boot, or uninstall. Some of these are covered by the container matrix or were observed with an earlier experimental build. See [compatibility](compatibility.md) for that evidence.
