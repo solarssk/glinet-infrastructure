@@ -4,3 +4,4 @@ __pycache__/
 *.key
 *.pem
 *.ipk
+node_modules/

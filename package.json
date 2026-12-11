@@ -1,0 +1,10 @@
+{
+  "name": "glinet-mcp-metrics-tests",
+  "private": true,
+  "scripts": {
+    "test:fuzz": "node --test tests/native-fuzz.test.js"
+  },
+  "devDependencies": {
+    "fast-check": "4.11.0"
+  }
+}
