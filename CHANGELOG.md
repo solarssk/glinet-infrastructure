@@ -2,6 +2,7 @@
 
 ## 0.1.1
 
+- Build SSH Fleet with Go 1.27.5 to address GO-2026-7038.
 - Configure the local MCP inventory host name in the GL.iNet panel, LuCI or UCI. Upgrades can retain a valid name from the previous generated inventory.
 
 ## 0.1.0
