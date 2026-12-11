@@ -1,0 +1,14 @@
+version: 2
+dist: build/goreleaser
+builds:
+  - skip: true
+checksum:
+  disable: true
+changelog:
+  disable: true
+release:
+  prerelease: false
+  extra_files:
+    - glob: dist/*.ipk
+    - glob: dist/SHA256SUMS
+    - glob: dist/SHA256SUMS.sig

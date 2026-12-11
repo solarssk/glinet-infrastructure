@@ -23,3 +23,7 @@ jobs:
           node --test --experimental-test-coverage --test-coverage-include='**/ui/native.js' --test-reporter=lcov tests/ui.cjs > native.lcov
           grep -Fx 'SF:ui/native.js' native.lcov
           grep -Fx 'end_of_record' native.lcov
+      - name: Fuzz native settings serialization
+        run: |
+          npm ci --ignore-scripts
+          npm run test:fuzz
