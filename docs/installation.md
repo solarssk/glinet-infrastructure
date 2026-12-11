@@ -64,6 +64,10 @@ Services start disabled. In **Applications → Infrastructure** (GL.iNet) or **S
 3. Click **Apply settings**, reload the page and check that the settings persisted. For a CLI-only router, follow [Configuration and UCI](configuration.md).
 4. On the router, run `glinfra status`. From a machine on the management LAN, open `http://router.lan:9100/metrics`, substituting your address and port. The response should contain metric samples.
 
+![Infrastructure panel showing the Status, Management LAN and Prometheus cards with metrics enabled](images/infrastructure-metrics.png)
+
+*Preview of the Infrastructure panel with example settings.*
+
 In your Prometheus server configuration, add this job to the existing `scrape_configs` list. Use the address reachable from the Prometheus server.
 
 ```yaml
@@ -81,6 +85,10 @@ Reload Prometheus and confirm the target is **UP**. If it is down, test the endp
 2. Read [Security and access](security.md). Acknowledge root execution, turn on **Enable services** and **Enable SSH MCP**, then click **Apply settings**.
 3. Configure an MCP client that supports Streamable HTTP and custom headers. On the management LAN, use `http://router.lan:8000/mcp` with your router's address and configured MCP port. Set `X-MCP-AUTH` to the token from `/etc/glinfra/token` and store it as a secret in the client. For remote use, connect through an authenticated HTTPS gateway.
 4. Connect and confirm that the client can list the available tools.
+
+![SSH MCP card showing the host name and the Set up credentials and Apply settings buttons](images/infrastructure-mcp.png)
+
+*Preview of the SSH MCP card before credentials are created.*
 
 For later changes, use [Configuration and UCI](configuration.md). For new releases, follow [Signed updates and rollback](updates.md).
 

@@ -1,5 +1,16 @@
 # Signed updates and recovery
 
+## Update from 0.1.0 to 0.1.1
+
+On a GL-X2000 using **Applications → Infrastructure**, SSH to the router and run the commands below after [checking your backup and free space](#before-updating). If you want package rollback after this update, [cache 0.1.0 first](#cache-the-current-release-for-rollback).
+
+```sh
+glinfra-update download v0.1.1 /tmp/glinfra-v0.1.1 &&
+glinfra-update install /tmp/glinfra-v0.1.1 aarch64_cortex-a53_neon-vfpv4 native
+```
+
+For another router or panel, use its [opkg architecture](compatibility.md) and [panel mode](#1-download-and-install-on-the-router). Then follow the [verification steps](#2-verify-the-update). Use a fresh download directory if an earlier attempt left files behind.
+
 ## Before updating
 
 Updates are manual. Start with a published version on [GitHub Releases](https://github.com/solarssk/glinet-mcp-metrics/releases). Each release provides IPKs, `SHA256SUMS` and a detached usign/Ed25519 signature. The installed updater trusts the public key in `/etc/glinfra/release.pub`.
@@ -12,7 +23,18 @@ opkg list-installed | grep -E '^(glinet-infrastructure|gl-sdk4-ui-glinfra|luci-a
 df -h /overlay /tmp
 ```
 
-Keep a protected copy of `/etc/config/glinfra` and the signed assets for the version currently running. If you have those assets and have never used the updater, install that same version through the updater before moving to a newer version. This seeds the verified package cache so the next update has a previous package set to restore.
+Keep a protected copy of `/etc/config/glinfra` and the signed assets for the version currently running.
+
+### Cache the current release for rollback
+
+If you installed 0.1.0 directly with opkg, cache that same version before upgrading. The following example is for GL-X2000 with the native panel. Use a fresh directory and substitute your architecture and panel mode as needed.
+
+```sh
+glinfra-update download v0.1.0 /tmp/glinfra-v0.1.0 &&
+glinfra-update install /tmp/glinfra-v0.1.0 aarch64_cortex-a53_neon-vfpv4 native
+```
+
+This runs the package installer on the current release and can restart enabled services. A successful update then moves the cached 0.1.0 set into the rollback slot. If you applied local patches to 0.1.0, keep a separate device backup to preserve them.
 
 ## 1. Download and install on the router
 
@@ -46,6 +68,12 @@ scp -O -r "glinfra-$tag" root@router.lan:/tmp/
 1. Run `glinfra status` and confirm the installed version.
 2. Reload the admin panel and check the saved settings.
 3. If you use Prometheus, verify that the target is **UP**. If you use SSH MCP, reconnect from your usual client and check that it can list its tools.
+
+If you use SSH MCP and gave the router a custom target name, check **MCP host name** before reconnecting.
+
+![SSH MCP card showing the MCP host name, port settings, credentials and restore controls](images/infrastructure-mcp.png)
+
+*Preview of the Infrastructure panel with example settings.*
 
 The updater checks the signature, filenames, release version, package set, architecture and SHA-256 hashes before running opkg. After installation, it checks that the managed instances own their expected listeners. On failure it attempts to restore the previous verified package set with its prior configuration. Check Prometheus and MCP separately because those clients can depend on routing and gateways outside the router.
 
