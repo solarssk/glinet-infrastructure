@@ -1,6 +1,6 @@
 # Configuration
 
-`/etc/config/glinfra`, section `main`, is the only service configuration. All switches default to `0`. The management address is empty; device defaults to `br-lan`. Ports default to metrics `9100`, MCP `8000`, local SSH `22`.
+`/etc/config/glinfra`, section `main`, is the only service configuration. All switches default to `0`. The management address is empty; device defaults to `br-lan`. Ports default to metrics `9100`, MCP `8000`, local SSH `22`. The MCP inventory host defaults to `router`.
 
 | Option | Meaning |
 |---|---|
@@ -11,6 +11,7 @@
 | `metrics_port` | Unique TCP port, 1024–65535 |
 | `radio_enabled` | Enable the `modem.signal.get_signals` collector; requires metrics |
 | `mcp_enabled` | Start SSH Fleet; requires provisioned credentials and explicit root acknowledgement |
+| `mcp_host` | Name clients use to select the local SSH target. Start with an ASCII letter or digit and use at most 63 letters, digits, hyphens or underscores. |
 | `mcp_port` | Unique TCP port, 1024–65535 |
 | `mcp_ack_root` | Acknowledge arbitrary root commands through MCP |
 | `ssh_port` | Local Dropbear/OpenSSH port, 1–65535; this package does not change the SSH daemon |
@@ -27,6 +28,7 @@ Example complete JSON for a metrics-only router, using the conventional `br-lan`
   "radio_enabled": "0",
   "mcp_enabled": "0",
   "mcp_port": "8000",
+  "mcp_host": "router",
   "mcp_ack_root": "0",
   "ssh_port": "22"
 }
@@ -36,7 +38,7 @@ Example complete JSON for a metrics-only router, using the conventional `br-lan`
 
 Direct `uci set` + `uci commit glinfra` + `/etc/init.d/glinfra reload` is available for advanced use. It bypasses the transactional configuration snapshot; validate first and use `glinfra apply` when rollback matters. procd still validates before starting.
 
-`glinfra status` reports sanitized board/firmware, modem availability, passthrough state, version and configuration. It does not report credentials. The inventory is generated in RAM with one fixed localhost root entry and the configured SSH port. Arbitrary remote inventories and arbitrary executable paths are deliberately not accepted.
+`glinfra status` reports sanitized board/firmware, modem availability, passthrough state, version and configuration. It does not report credentials. The inventory is generated in RAM with one localhost root entry using the configured name and SSH port. Set **MCP host name** in Infrastructure or change `glinfra.main.mcp_host` through UCI. Arbitrary remote inventories and arbitrary executable paths are deliberately not accepted.
 
 ## Cellular metrics
 

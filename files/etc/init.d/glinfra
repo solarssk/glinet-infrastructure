@@ -13,7 +13,7 @@ start_service() {
  [ -n "$(address)" ] || return 0
  mkdir -p /var/run/glinfra
  chmod 700 /var/run/glinfra
- printf 'hosts:\n  - name: router\n    addr: 127.0.0.1\n    user: root\n    port: %s\n    tags: [router]\n' "$(get ssh_port)" > /var/run/glinfra/inventory.yaml
+ printf 'hosts:\n  - name: %s\n    addr: 127.0.0.1\n    user: root\n    port: %s\n    tags: [router]\n' "$(get mcp_host)" "$(get ssh_port)" > /var/run/glinfra/inventory.yaml
  chmod 600 /var/run/glinfra/inventory.yaml
  for instance in metrics mcp; do
   case "$instance" in

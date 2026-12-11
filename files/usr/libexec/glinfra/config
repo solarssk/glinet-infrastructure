@@ -1,5 +1,20 @@
 #!/usr/bin/lua
-local c,e=require('glinfra.config').load()
+local config=require('glinfra.config')
+if arg[1]=='migrate-mcp-host' then
+ local u=require('uci').cursor()
+ if u:get('glinfra','main','mcp_host')~=nil then os.exit(0) end
+ local inventory=io.open('/var/run/glinfra/inventory.yaml')
+ if not inventory then os.exit(0) end
+ -- Earlier versions write one localhost entry. Import only its validated name.
+ local content=inventory:read(4096) or ''
+ inventory:close()
+ local name=content:match('^hosts:\n  %- name: ([^\n]+)\n    addr: 127%.0%.0%.1\n')
+ if not name or not config.validate({mcp_host=name}) then os.exit(0) end
+ if next(u:changes('glinfra') or {}) then os.exit(1) end
+ if not u:set('glinfra','main','mcp_host',name) or not u:commit('glinfra') then os.exit(1) end
+ os.exit(0)
+end
+local c,e=config.load()
 if not c then io.stderr:write(e..'\n');os.exit(1) end
 if arg[1]=='validate' then print('valid')
 elseif c[arg[1]]~=nil then print(c[arg[1]])

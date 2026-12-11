@@ -1,5 +1,5 @@
 local M = {}
-M.defaults = {enabled='0',device='br-lan',management_ip='',metrics_enabled='0',metrics_port='9100',radio_enabled='0',mcp_enabled='0',mcp_port='8000',mcp_ack_root='0',ssh_port='22'}
+M.defaults = {enabled='0',device='br-lan',management_ip='',metrics_enabled='0',metrics_port='9100',radio_enabled='0',mcp_enabled='0',mcp_port='8000',mcp_host='router',mcp_ack_root='0',ssh_port='22'}
 function M.validate(c)
  for k in pairs(c) do if M.defaults[k] == nil then return nil, 'Unknown option: '..tostring(k) end end
  for k,v in pairs(M.defaults) do if c[k]==nil then c[k]=v end end
@@ -8,6 +8,9 @@ function M.validate(c)
   if c[k]~='0' and c[k]~='1' then return nil,'Invalid boolean: '..k end
  end
  if #c.device>15 or not c.device:match('^[%w_][%w_.%-]*$') or c.device=='lo' then return nil,'Invalid LAN device' end
+ if #c.mcp_host>63 or not c.mcp_host:match('^[A-Za-z0-9][A-Za-z0-9_%-]*$') then
+  return nil,'Invalid MCP host name'
+ end
  for _,k in ipairs({'metrics_port','mcp_port','ssh_port'}) do
   local p=tonumber(c[k]); if not c[k]:match('^%d+$') or not p or p<1 or p>65535 or p%1~=0 then return nil,'Invalid port: '..k end
   c[k]=tostring(p)

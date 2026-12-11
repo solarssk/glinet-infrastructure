@@ -103,6 +103,7 @@ module.exports = (function () {
           ]),
           card('SSH MCP', 'Manage the router over an authenticated MCP connection.', field('mcp_enabled', 'Enable SSH MCP', 'checkbox'), [
             h('div', {class: 'gi-grid'}, [
+              field('mcp_host', 'MCP host name'),
               field('mcp_port', 'MCP port', 'number'), field('ssh_port', 'Local SSH port', 'number')
             ]),
             h('div', {class: 'gi-note gi-warning'}, [

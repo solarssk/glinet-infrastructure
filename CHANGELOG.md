@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.1
+
+- Configure the local MCP inventory host name in the GL.iNet panel, LuCI or UCI. Upgrades can retain a valid name from the previous generated inventory.
+
 ## 0.1.0
 
 - Expose Prometheus router metrics and optional cellular signal metrics on the management LAN.
